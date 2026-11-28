@@ -54,6 +54,8 @@ sort_vector (
 }
 ```
 
+For the full example, see [library_feature_example.cpp](examples/library_feature_example.cpp)
+
 ## Getting Started
 
 [CMake](https://cmake.org/) scripts are provided which will install the library itself, build and run test applications, and generate documentation. We require at least CMake 3.30 to use the scripts, so that will need to be [installed first](https://cmake.org/download/).

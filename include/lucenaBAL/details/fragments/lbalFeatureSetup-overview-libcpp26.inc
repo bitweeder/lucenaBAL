@@ -21,6 +21,8 @@
   @brief These are all taken from features that have been incorporated into
   the C++26 Standard.
 
+  @ref library_feature_example.cpp
+
   @{
 */
 
@@ -2518,6 +2520,8 @@
 
   @remark This renames the functions added by
   `LBAL_LIBCPP26_SATURATION_ARITHMETIC`.
+
+  @ref fallback_feature_example.cpp
 
   @sa `freestanding` `<numeric>`
 */

@@ -22,6 +22,8 @@
   @ref LBAL_CPP17_TEMPLATE_TEMPLATE_ARGS "template template arguments" be
   explicitly enabled.
 
+  @ref language_feature_example.cpp
+
   @{
 */
 

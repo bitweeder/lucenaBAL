@@ -365,6 +365,8 @@ if(CLANG_FORMAT_EXE)
 		GLOB_RECURSE
 		ALL_LINTABLE_FILES
 		CONFIGURE_DEPENDS
+			examples/*.cpp
+			examples/*.hpp
 			include/*.hpp
 			include/*.inc
 			tests/*.cpp
@@ -492,6 +494,8 @@ install (
 
 if (${BUILD_TESTING})
   add_subdirectory (tests)
+  # The documented examples, built and run as tests so they keep working.
+  add_subdirectory (examples)
 endif()
 
 if (${LBAL_BUILD_DOCS})

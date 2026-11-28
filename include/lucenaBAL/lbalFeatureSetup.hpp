@@ -56,6 +56,8 @@
 
   @details These are mostly descriptors of various kinds.
 
+  @example build_info_example.cpp
+
   @{
 */
 
@@ -79,13 +81,18 @@
   strictly for reporting, there are other macros more appropriate for
   testing.
 
+  @ref build_info_example.cpp
+
   @{
 */
 
 /**
   @def LBAL_NAME_TARGET_CPU
-  At a minimum, this will name the CPU family that the code was compiled
-  for, but it may contain much more detailed information.
+
+  @details At a minimum, this will name the CPU family that the code was
+  compiled for, but it may contain much more detailed information.
+
+  @snippet build_info_example.cpp build-names
 */
 #ifndef LBAL_NAME_TARGET_CPU
   #define LBAL_NAME_TARGET_CPU u8"Doxygen CPU"
@@ -94,8 +101,11 @@
 
 /**
   @def LBAL_NAME_TARGET_OS
-  This names the target OS, and may identify the minimum supported
+
+  @details This names the target OS, and may identify the minimum supported
   version of the target OS, as well, though is not required to do so.
+
+  @snippet build_info_example.cpp build-names
 */
 #ifndef LBAL_NAME_TARGET_OS
   #define LBAL_NAME_TARGET_OS u8"Doxygen OS"
@@ -104,7 +114,9 @@
 
 /**
   @def LBAL_NAME_COMPILER
-  This names the compiler used to build the code.
+  @details This names the compiler used to build the code.
+
+  @snippet build_info_example.cpp build-names
 */
 #ifndef LBAL_NAME_COMPILER
   #define LBAL_NAME_COMPILER u8"Doxygen Compiler"
@@ -113,8 +125,11 @@
 
 /**
   @def LBAL_NAME_STANDARD_LIBRARY
-  This names the implementation of the C++ Standard Library used
+
+  @details This names the implementation of the C++ Standard Library used
   to build the code.
+
+  @snippet build_info_example.cpp build-names
 */
 #ifndef LBAL_NAME_STANDARD_LIBRARY
   #define LBAL_NAME_STANDARD_LIBRARY u8"Doxygen C++ Standard Library"
@@ -146,6 +161,8 @@
   backend (e.g., c2 or llvm). In practice, this mattered more when c2/clang was
   a thing, but seems less important now. We’ll consider revisiting if the extra
   granularity turns out to be useful.
+
+  @ref build_info_example.cpp
 
   @{
 */
@@ -255,6 +272,8 @@
   solve, but they’re here for when nothing else will do. Note that if you
   also need version information, you’ll have to resort to direct querying.
 
+  @ref build_info_example.cpp
+
   @{
 */
 
@@ -312,6 +331,8 @@
   LBAL_TARGET_CPU_FAMILY_AMD, but there has been no pragmatic reason to add
   it.
 
+  @ref build_info_example.cpp
+
   @{
 */
 
@@ -355,6 +376,8 @@
   preprocessor-only. C++20’s `<bit>` (`std::popcount`, `std::countl_zero`
   etc.; see `LBAL_LIBCPP20_BITOPS`) covers the common cases, such as POPCNT
   and LZCNT, portably.
+
+  @ref build_info_example.cpp
 
   @{
 */
@@ -512,6 +535,8 @@
   is in use is decided when the program runs, not when it’s compiled, so no
   preprocessor token can tell them apart.
 
+  @ref platform_example.cpp
+
   @{
 */
 
@@ -572,6 +597,8 @@
   practice. Additional operational experience—and supported platforms—will
   probably lead to some additions.
 
+  @ref platform_example.cpp
+
   @{
 */
 
@@ -624,6 +651,8 @@
   don’t call out processors that can do either; all the processors we support
   operate in one mode or the other for the duration of execution, which is
   all we care about.
+
+  @ref platform_example.cpp
 
   @{
 */
@@ -695,6 +724,8 @@
   platforms that don’t deprecate their APIs with abandon. Further operational
   experience might find us wanting to differentiate between other available
   OS-level APIs.
+
+  @ref platform_example.cpp
 
   @{
 */
@@ -772,6 +803,8 @@
   target platform, _but not by design_. These are documented under
   [compiler feature detection](@ref lbal_compiler).
 
+  @example platform_example.cpp
+
   @{
 */
 
@@ -782,6 +815,8 @@
   preprocessor (reliably). These can be defined since we have special
   knowledge of the compile/build flags that wouldn’t necessarily be
   available to conforming portable code.
+
+  @ref platform_example.cpp
 
   @{
 */
@@ -843,6 +878,8 @@
   @name LBAL_FEATURE
   Some compilers and platforms do things in a peculiar way that we may need
   to work around or otherwise deal with. Those features are noted here.
+
+  @ref platform_example.cpp
 
   @{
 */
@@ -954,6 +991,8 @@
 
   @remarks The SD-6 tokens and their values referenced here are current as of
   the 2026-02-02 revision.
+
+  @example language_feature_example.cpp
 
   @{
 */
@@ -1149,6 +1188,9 @@
   201104L), until the Standard is official and the the version changes (e.g.,
   to 201402L).
 
+  @example library_feature_example.cpp
+  @example fallback_feature_example.cpp
+
   @{
 */
 
@@ -1215,6 +1257,8 @@
   specifically towards allowing the generation of compile-time warnings. This
   section may gain more controls as needs arise.
 
+  @example diagnostics_example.cpp
+
   @{
 */
 
@@ -1280,6 +1324,8 @@
   `static_assert`. In particular, assume there is no macro substitution, and
   that constructs that depend upon compile-time evaluation are unavailable
   (e.g., Standard Library type traits).
+
+  @ref diagnostics_example.cpp
 */
 #ifndef LBAL_CPP_WARNING
   #define LBAL_CPP_WARNING(LBAL_CPP_WARNING_message)
@@ -1310,11 +1356,9 @@
   consumption patterns. None of these is guaranteed to have any effect; in
   the absence of effect, the statement will simply compile normally.
 
-  @code
-  if (LBAL_HINT_unlikely(ptr == nullptr)) {
-    return handle_missing_value();
-  }
-  @endcode
+  @snippet language_feature_example.cpp likely-attributes
+
+  @ref language_feature_example.cpp
 
   @{
 */
@@ -1361,6 +1405,8 @@
   modifiers that may be used to indicate symbol visibility, calling
   conventions, and usage hints. On platforms where a given decorator has
   no equivalent or has no meaning, it resolves to nothing.
+
+  @example decorators_example.cpp
 
   @{
 */
@@ -1441,6 +1487,8 @@
   problematic now may become problematic in the future when compilers gain new
   capabilities. For this reason, it’s strongly advised to test code
   periodically with a good static analyzer—as if you needed another reason.
+
+  @example shared_library_api.hpp
 
   @{
 */
@@ -1701,6 +1749,8 @@
   @remarks (APIME) Because of the brittle usage requirements,
   `LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC` may just end up getting removed,
   with `LBAL_VIS_INLINE_FUNC` inheriting its implementation.
+
+  @ref shared_library_api.hpp
 */
 #ifndef LBAL_VIS_INLINE_FUNC
   #define LBAL_VIS_INLINE_FUNC
@@ -1748,6 +1798,8 @@
   only where the platform interposes symbols (ELF); with Apple’s two-level
   namespace and with Windows DLLs, they keep reaching the library’s own
   definition.
+
+  @ref shared_library_api.hpp
 */
 #ifndef LBAL_VIS_OVERLOADABLE_FUNC_EXPORT
   #define LBAL_VIS_OVERLOADABLE_FUNC_EXPORT
@@ -1776,6 +1828,8 @@
   only where the platform interposes symbols (ELF); with Apple’s two-level
   namespace and with Windows DLLs, they keep reaching the library’s own
   definition.
+
+  @ref shared_library_api.hpp
 */
 #ifndef LBAL_VIS_OVERLOADABLE_FUNC_IMPORT
   #define LBAL_VIS_OVERLOADABLE_FUNC_IMPORT
@@ -1845,6 +1899,8 @@
   @name LBAL_CLASS
   These tokens describe class decorators whose details are
   implementation-specific.
+
+  @ref decorators_example.cpp
 
   @{
 */
@@ -1916,6 +1972,8 @@
   @name LBAL_FUNC
   These macros describe function calling conventions whose details are
   implementation-specific.
+
+  @ref decorators_example.cpp
 
   @{
 */

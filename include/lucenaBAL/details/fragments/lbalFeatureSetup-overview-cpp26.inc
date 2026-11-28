@@ -27,6 +27,8 @@
   an official token be created, we will synchronize with it and deprecate the
   proprietary one.
 
+  @ref language_feature_example.cpp
+
   @{
 */
 

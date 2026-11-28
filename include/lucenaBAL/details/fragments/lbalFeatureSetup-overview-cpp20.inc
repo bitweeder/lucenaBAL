@@ -28,6 +28,8 @@
   often provide our own tokens. Should an official macro be created, we will
   synchronize with it and deprecate the proprietary one.
 
+  @ref language_feature_example.cpp
+
   @{
 */
 
@@ -60,6 +62,8 @@
   @details We track the availability of each attribute separately, as well as
   provide this aggregate to test for compliance. The aggregate’s value will be
   `0` if either attribute is unavailable, or `1` otherwise.
+
+  @ref language_feature_example.cpp
 */
 #ifndef LBAL_CPP20_ATTRIBUTES_LIKELY_AND_UNLIKELY
   #define LBAL_CPP20_ATTRIBUTES_LIKELY_AND_UNLIKELY 0

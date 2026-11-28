@@ -33,6 +33,8 @@
   assumptions based on what `__cplusplus` returns, which is not the case for
   more recent features.
 
+  @ref language_feature_example.cpp
+
   @{
 */
 

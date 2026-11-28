@@ -21,6 +21,8 @@
   @brief These are all taken from features that have been incorporated into
   the C++23 Standard.
 
+  @ref library_feature_example.cpp
+
   @{
 */
 

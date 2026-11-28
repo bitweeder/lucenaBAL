@@ -30,6 +30,8 @@
   we’ll make one up. Once official tokens are created, we will synchronize with
   them it and deprecate the speculative ones.
 
+  @ref language_feature_example.cpp
+
   @{
 */
 

@@ -278,6 +278,8 @@
   very through about it. It is even better to not change it at all, and instead
   provide new implementation file with appropriate special cases to avoid nasty
   surprises if some tool in the chain has a different value for this setting.
+
+  @ref fallback_feature_example.cpp
 */
 #ifndef LBAL_CONFIG_treat_uncertainty_as_failure
   #define LBAL_CONFIG_treat_uncertainty_as_failure 0
