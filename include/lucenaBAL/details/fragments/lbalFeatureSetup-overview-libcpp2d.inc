@@ -21,8 +21,7 @@
   @brief These are all taken from features that have been incorporated into
   the C++2d Draft Standard.
 
-  @remarks (FIXME - bitweeder) These are on hold till the associated proposals
-  are published publicly.
+  @ref library_feature_example.cpp
 
   @{
 */

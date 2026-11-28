@@ -21,6 +21,8 @@
   features for various reasons and we want to have a universal way of
   determining whether that’s happened.
 
+  @ref language_feature_example.cpp
+
   @{
 */
 

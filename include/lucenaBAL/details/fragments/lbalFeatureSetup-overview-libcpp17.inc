@@ -23,6 +23,8 @@
   limitations, presenting further challenges. Here we track and document all
   such situations we’re aware of.
 
+  @ref library_feature_example.cpp
+
   @{
 */
 
@@ -966,6 +968,8 @@
 
   @remark This specifically does not imply support for outputting `long
   double`s.
+
+  @ref fallback_feature_example.cpp
 
   @sa `<charconv>`
 */

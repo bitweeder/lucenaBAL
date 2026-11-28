@@ -66,9 +66,12 @@
     #error "Processor unknown. Update lbalCompilerSetup.hpp."
   #endif
 
-  #if __LITTLE_ENDIAN__
+  //	SEEME `__LITTLE_ENDIAN__` and `__BIG_ENDIAN__` are clang’s macros; GCC
+  //	only defines `__BYTE_ORDER__` (GCC 4.6+), so byte order went unreported
+  //	here before 3.0.
+  #if (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
     #define LBAL_TARGET_RT_LITTLE_ENDIAN 1
-  #elif __BIG_ENDIAN__
+  #elif (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
     #define LBAL_TARGET_RT_BIG_ENDIAN 1
   #endif
 

@@ -21,6 +21,8 @@
   are not as comprehensive as those for more recent Standards. More C++14
   Library features can be tracked as needed.
 
+  @ref library_feature_example.cpp
+
   @{
 */
 

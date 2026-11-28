@@ -21,6 +21,8 @@
   require that @ref LBAL_CPP14_SIZED_DEALLOCATION "sized deallocation" be
   explicitly enabled.
 
+  @ref language_feature_example.cpp
+
   @{
 */
 

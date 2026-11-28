@@ -17,6 +17,7 @@
 #include <gtest/gtest.h>
 
 //	std
+#include <cstring>
 #include <iostream>
 
 /*------------------------------------------------------------------------------
@@ -77,6 +78,26 @@ static_assert(sizeof(Packed) == sizeof(int));
 #endif
 
 }  // namespace lbal_test
+
+/*------------------------------------------------------------------------------
+  Exactly one byte order is reported, and it’s the one the target uses.
+*/
+
+static_assert(
+    (LBAL_TARGET_RT_LITTLE_ENDIAN ? 1 : 0) + (LBAL_TARGET_RT_BIG_ENDIAN ? 1 : 0)
+        == 1,
+    "exactly one of LBAL_TARGET_RT_LITTLE_ENDIAN and _BIG_ENDIAN must be set"
+);
+
+GTEST_TEST(lbalTest, ByteOrder) {
+  const unsigned int one = 1;
+  unsigned char first_byte = 0;
+
+  std::memcpy(&first_byte, &one, 1);
+
+  EXPECT_EQ(first_byte == 1, LBAL_TARGET_RT_LITTLE_ENDIAN != 0);
+  EXPECT_EQ(first_byte == 0, LBAL_TARGET_RT_BIG_ENDIAN != 0);
+}
 
 /*------------------------------------------------------------------------------
  */
