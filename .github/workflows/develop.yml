@@ -8,7 +8,8 @@
 # License. See LICENSE.md for details.
 #
 # Validation for feature and test branches before they merge into `main`:
-# every push to a branch whose name starts with `develop` runs the full
+# every push to a branch whose name starts with `develop`, optionally after
+# one prefix such as a user name (`bitweeder/develop-examples`), runs the full
 # build-and-test matrix in `ci-matrix.yml`, in every language mode. It
 # publishes nothing but logs (failing tests’ logs are uploaded as artifacts):
 # no install archives, no release, and no docs, since `doxygen.yml` only runs
@@ -19,8 +20,12 @@ name: Develop
 on:
   push:
     branches:
-      # `**` also matches names with slashes, e.g. `develop/foo`.
+      # Names starting with `develop`, including ones with slashes
+      # (`develop/foo`), and the same after one prefix, such as a user name
+      # (`bitweeder/develop-examples`). GitHub matches against the whole name,
+      # and `*` doesn't match `/`, so the prefix is a single segment.
       - "develop**"
+      - "*/develop**"
 
 permissions:
   contents: read

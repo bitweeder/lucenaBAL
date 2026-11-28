@@ -135,7 +135,7 @@ The suite has two parts:
 - Tests of behavior and library interfaces, which run with the other tests under CTest and are named `cxx<NN>.lbalFalsePositive.<token>`. A token that is `0` is reported as skipped.
 - Compile-only probes, for syntax that can only fail to compile. These aren’t part of the default build, so a failure can’t stop the other tests from building. Build them with `cmake --build build --target lbalFalsePositiveProbes -- -k` (use `-k 0` with Ninja) to see every failure at once.
 
-CI always runs the suite on every platform, and a false positive fails the build. On `main` it runs at `latest`; to test older Standards there as well, set the GitHub repository variable `LBAL_FALSE_POSITIVE_TEST_STANDARDS`, e.g. to `17;20;23;latest`. Branches whose names start with `develop` always run every mode (`17;20;23;latest`), so a branch can be validated before it's merged; those runs publish only logs.
+CI always runs the suite on every platform, and a false positive fails the build. On `main` it runs at `latest`; to test older Standards there as well, set the GitHub repository variable `LBAL_FALSE_POSITIVE_TEST_STANDARDS`, e.g. to `17;20;23;latest`. Branches whose names start with `develop`, optionally after one prefix (e.g. `name/develop-feature`), always run every mode (`17;20;23;latest`), so a branch can be validated before it's merged; those runs publish only logs.
 
 #### False negatives
 
@@ -143,7 +143,7 @@ A token that is `0` although its feature works is a false negative. A second opt
 
 The forced compiles happen when CMake configures the project, since failing to compile is the expected result. This adds a couple of minutes for the newest Standard, and up to several minutes for each older Standard requested, as more tokens are `0` there. Results are cached, so reconfiguring only re-runs what changed. The results are reported under CTest as `cxx<NN>.lbalFalseNegative.<token>`: a nonzero token is skipped, as the false-positive suite covers it.
 
-CI always runs this suite too: on `main` at `latest`, plus any older Standards set in the repository variable `LBAL_FALSE_NEGATIVE_TEST_STANDARDS`, and on `develop*` branches in every mode.
+CI always runs this suite too: on `main` at `latest`, plus any older Standards set in the repository variable `LBAL_FALSE_NEGATIVE_TEST_STANDARDS`, and on those `develop` branches in every mode.
 
 As indicated above, we do _not_ currently perform false-negative tests for tokens specific to C++26 and later. This is a work-in-progress.
 

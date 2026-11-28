@@ -50,7 +50,7 @@ Configure options: `LBAL_BUILD_DOCS`, `LBAL_BUILD_FALSE_POSITIVE_TESTS` (off by 
 
 CI's build-and-test matrix lives in `.github/workflows/ci-matrix.yml`, a reusable workflow; change matrix entries there. Two workflows call it:
 - `main.yml` ("Build Matrix") runs on pushes to `main` and `v*` tags. It tests at `latest` plus the repository variables below, uploads each entry's install archive, and on a tag creates the draft release.
-- `develop.yml` runs on pushes to branches whose names start with `develop` (`develop**`). It always tests all four modes (`17;20;23;latest`), publishes only logs (no archives, release or docs), and cancels a branch's run still in progress when the branch is pushed again.
+- `develop.yml` runs on pushes to branches whose names start with `develop`, optionally after one prefix such as a user name (`develop**` and `*/develop**`; GitHub matches against the whole name, so `bitweeder/develop-examples` needs the second). It always tests all four modes (`17;20;23;latest`), publishes only logs (no archives, release or docs), and cancels a branch's run still in progress when the branch is pushed again.
 
 Pushes to other branches run no CI. The README badge follows `main.yml` on `main`.
 
