@@ -120,7 +120,7 @@ jobs:
             # Studio’s LLVM directory and passes its full path to CMake.
             cc=cl
             cxx=cl
-            echo "Generator: ${GENERATOR:-CMake's default}; compiler: ${WINDOWS_COMPILER:-cl}"
+            echo "Generator: ${GENERATOR:-default}; compiler: ${WINDOWS_COMPILER:-cl}"
             ;;
           *)
             echo "Unexpected runner OS: ${RUNNER_OS}"
