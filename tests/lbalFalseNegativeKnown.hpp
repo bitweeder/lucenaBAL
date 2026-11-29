@@ -50,6 +50,16 @@ known_absent(std::string_view token) {
   }
 #endif
 
+#if LBAL_TARGET_COMPILER_MSVC
+  //	Not an implementation gap but a limit of the probe: P1668R1 is about
+  //	inline assembly in `constexpr` functions, and MSVC has no inline assembly
+  //	on x64 or ARM64, so the probe’s body is skipped and can’t fail.
+  if (token == "LBAL_CPP20_CONSTEXPR_INTRINSICS") {
+    return "MSVC has no inline assembly on x64 or ARM64, so the P1668R1 probe "
+           "can't run there";
+  }
+#endif
+
 #if LBAL_TARGET_STANDARD_LIBRARY_LIBCPP                                        \
     || LBAL_TARGET_STANDARD_LIBRARY_APPLE_LIBCPP
   //	The C library supplies `<stdbit.h>`, so the probe compiles, but libc++

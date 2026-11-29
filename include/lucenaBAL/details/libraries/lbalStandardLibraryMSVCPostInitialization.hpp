@@ -489,13 +489,32 @@
     #define LBAL_LIBCPP26_CONSTEXPR_PLACEMENT_NEW 202406L
   #endif
 
-//	SEEME
-//	libstdc++ and libc++ apply P2602R2, P2609R3 and P2655R3 to C++20 as
-//	defect reports, so their PostInitialization headers set
-//	`LBAL_LIBCPP23_RANGES_REMOVE_POISON_PILLS`, `_RANGES_RELAXED` and
-//	`_COMMON_REFERENCE` there. The MSVC STL lists all three as C++23 features
-//	(VS 2022 17.6 and 17.7), not defect reports, so there’s no C++20 fixup
-//	here; a C++20 CI run confirms the tokens should be `0` in that mode.
+  //	SEEME
+  //	The MSVC STL ships these in older modes than their SD-6 macros say. Found
+  //	by CI’s C++17 and C++20 runs with MSVC and clang-cl on VS 2026, where the
+  //	probes compile cleanly even under clang’s `-Werror`; earlier releases
+  //	aren’t checked, so they keep `0`.
+  //	- P1065R2: `std::invoke` is `constexpr` in C++17.
+  //	- P2602R2 (poison pills) and P2609R3 (relaxed indirect callable concepts)
+  //	  apply to C++20, as with libstdc++ and libc++, although the STL
+  //	  changelog lists them as C++23 features (VS 2022 17.6 and 17.7).
+  //	  P2655R3 (`LBAL_LIBCPP23_COMMON_REFERENCE`) doesn’t: its probe still
+  //	  fails in C++20.
+  #if (_MSC_VER >= 1950)
+    #if (LBAL_cpp_version > LBAL_CPP14_VERSION)                                \
+        && !defined(LBAL_LIBCPP20_CONSTEXPR_FUNCTIONAL_INVOKE)
+      #define LBAL_LIBCPP20_CONSTEXPR_FUNCTIONAL_INVOKE 201907L
+    #endif
+
+    #if (LBAL_cpp_version > LBAL_CPP17_VERSION)
+      #if !defined(LBAL_LIBCPP23_RANGES_REMOVE_POISON_PILLS)
+        #define LBAL_LIBCPP23_RANGES_REMOVE_POISON_PILLS 202211L
+      #endif
+      #if !defined(LBAL_LIBCPP23_RANGES_RELAXED)
+        #define LBAL_LIBCPP23_RANGES_RELAXED 202302L
+      #endif
+    #endif
+  #endif
 #else
   #error                                                                       \
       "lbalStandardLibraryMSVCPostInitialization.hpp was directly included with the incorrect Standard Library implementation"

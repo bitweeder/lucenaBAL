@@ -250,12 +250,18 @@ if (LBAL_RUN_FALSE_POSITIVE_TESTS OR LBAL_RUN_FALSE_NEGATIVE_TESTS)
 	# later-Standard features in older modes with a warning that no narrower
 	# option turns into an error. Deprecation warnings stay warnings, since a
 	# deprecated facility is still there. The gtest fragments don’t get these,
-	# as GoogleTest’s own headers can warn. MSVC isn’t covered: `/WX` with its
-	# default warning level hasn’t been tried.
+	# as GoogleTest’s own headers can warn. MSVC gets `/WX` at its default
+	# warning level: it accepts many later-Standard features in older modes with
+	# only a warning (e.g. C5051 for attributes). `/wd4996` keeps deprecation
+	# (C4996, including the STL’s STL4014 for `result_of`) from counting, as
+	# `-Wno-error=deprecated` does for gcc and clang; MSVC has no way to keep a
+	# warning without making it an error.
 	set (LBAL_PROBE_WERROR_OPTIONS)
 
 	if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 		set (LBAL_PROBE_WERROR_OPTIONS -Werror -Wno-error=deprecated-declarations -Wno-error=deprecated)
+	elseif (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+		set (LBAL_PROBE_WERROR_OPTIONS /WX /wd4996)
 	endif ()
 
 	# Per-mode compile options that every probe target needs.
@@ -263,7 +269,9 @@ if (LBAL_RUN_FALSE_POSITIVE_TESTS OR LBAL_RUN_FALSE_NEGATIVE_TESTS)
 		set (LBAL_options)
 
 		if (MSVC)
-			if (LBAL_std GREATER 20)
+			# Real MSVC only: CMake already sets clang-cl’s mode, and clang-cl
+			# reports an unused `/std:c++latest`, which `-Werror` makes an error.
+			if ((LBAL_std GREATER 20) AND (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"))
 				list (APPEND LBAL_options /std:c++latest)
 			endif ()
 
