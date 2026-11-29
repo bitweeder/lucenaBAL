@@ -614,6 +614,15 @@
       #define LBAL_LIBCPP14_RESULT_OF_SFINAE 0
     #endif
   #endif
+  //	SEEME libc++ declares `atomic_flag::test`, `atomic_flag_test` and
+  //	`atomic_flag_test_explicit` in every mode; only `wait`/`notify` and the
+  //	clearing default constructor are C++20-only. `__cpp_lib_atomic_flag_test`
+  //	is defined from C++20, so the token is set in older modes here. Checked
+  //	against the headers on `release/19.x` to `release/23.x`; found by CI’s
+  //	C++17 run on macOS.
+  #if (_LIBCPP_VERSION >= 190000) && !defined(LBAL_LIBCPP20_ATOMIC_FLAG_TEST)
+    #define LBAL_LIBCPP20_ATOMIC_FLAG_TEST 201907L
+  #endif
 #else
   #error                                                                       \
       "lbalStandardLibraryLibCppPostInitialization.hpp was directly included with the incorrect Standard Library implementation"

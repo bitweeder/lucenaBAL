@@ -149,7 +149,10 @@ LBAL_FP_TEST(LIBCPP20, ASSUME_ALIGNED) {
 LBAL_FP_TEST(LIBCPP20, ATOMIC_FLAG_TEST) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP20_ATOMIC_FLAG_TEST);
 #if LBAL_LIBCPP20_ATOMIC_FLAG_TEST
+  //	A default-constructed `atomic_flag` is only clear from C++20 on; before
+  //	that its state is indeterminate, so clear it explicitly.
   std::atomic_flag flag;
+  flag.clear();
 
   EXPECT_FALSE(flag.test());
   flag.test_and_set();
