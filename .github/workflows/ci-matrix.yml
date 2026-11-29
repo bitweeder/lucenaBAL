@@ -60,19 +60,26 @@ jobs:
           artifact: "linux64-gcc-libstdcpp.tar.xz"
           os: ubuntu-26.04
           build_type: "Release"
+        # Windows builds use Ninja inside the Visual Studio environment rather
+        # than the Visual Studio generator: the false-negative tests run over a
+        # thousand configure-time compiles, and each one under MSBuild is a
+        # separate project build that costs seconds.
         - name: "Windows-Server/MSVS/Microsoft"
           artifact: "win64-msvc-microsoft.tar.xz"
           os: windows-2025-vs2026
           build_type: "Release"
+          generator: "Ninja"
+          compiler: "cl"
 
           # Partial path to ENV setup script for MSVC
           environment_script: "VC/Auxiliary/Build/vcvars64.bat"
-        # clang-cl with the MSVC STL, through Visual Studio’s ClangCL toolset.
+        # clang-cl with the MSVC STL, from Visual Studio’s LLVM component.
         - name: "Windows-Server/clang-cl/Microsoft"
           artifact: "win64-clangcl-microsoft.tar.xz"
           os: windows-2025-vs2026
           build_type: "Release"
-          toolset: "ClangCL"
+          generator: "Ninja"
+          compiler: "clang-cl"
 
           # Partial path to ENV setup script for MSVC
           environment_script: "VC/Auxiliary/Build/vcvars64.bat"
@@ -86,7 +93,8 @@ jobs:
     - name: Select Toolchain
       shell: bash
       env:
-        TOOLSET: ${{ matrix.config.toolset }}
+        GENERATOR: ${{ matrix.config.generator }}
+        WINDOWS_COMPILER: ${{ matrix.config.compiler }}
       run: |
         case "${RUNNER_OS}" in
           macOS)
@@ -107,11 +115,12 @@ jobs:
             cxx="g++-${gcc_version}"
             ;;
           Windows)
-            # The Visual Studio generator takes the compiler from its toolset
-            # (`-T` in `Configure`), which reports the compiler it found.
+            # `cl` comes from the Visual Studio environment that `Configure`
+            # sets up; for clang-cl, `Configure` finds the compiler in Visual
+            # Studio’s LLVM directory and passes its full path to CMake.
             cc=cl
             cxx=cl
-            echo "Visual Studio toolset: ${TOOLSET:-default (MSVC)}"
+            echo "Generator: ${GENERATOR:-CMake's default}; compiler: ${WINDOWS_COMPILER:-cl}"
             ;;
           *)
             echo "Unexpected runner OS: ${RUNNER_OS}"
@@ -202,10 +211,35 @@ jobs:
           endforeach()
         endif()
 
-        # A Visual Studio toolset other than the default, e.g. `ClangCL`.
-        set(toolset_args)
-        if (NOT "x${{ matrix.config.toolset }}" STREQUAL "x")
-          set(toolset_args -T "${{ matrix.config.toolset }}")
+        # The entry’s generator (Ninja on Windows) and, for clang-cl, the
+        # compiler from Visual Studio’s LLVM directory, which the Visual Studio
+        # environment doesn’t put on `PATH`.
+        set(generator_args)
+        if (NOT "x${{ matrix.config.generator }}" STREQUAL "x")
+          set(generator_args -G "${{ matrix.config.generator }}")
+
+          if ("${{ matrix.config.generator }}" STREQUAL "Ninja")
+            find_program(ninja_exec NAMES ninja REQUIRED)
+            message(STATUS "Found Ninja at: ${ninja_exec}")
+          endif()
+        endif()
+
+        if ("${{ matrix.config.compiler }}" STREQUAL "clang-cl")
+          find_program(
+            clang_cl_exec
+            NAMES
+              clang-cl
+            PATHS
+              "${vs_install_path}/VC/Tools/Llvm/x64/bin"
+            NO_DEFAULT_PATH
+            REQUIRED
+          )
+          message(STATUS "Found clang-cl at: ${clang_cl_exec}")
+          list(
+            APPEND generator_args
+              "-DCMAKE_C_COMPILER=${clang_cl_exec}"
+              "-DCMAKE_CXX_COMPILER=${clang_cl_exec}"
+          )
         endif()
 
         execute_process(
@@ -213,7 +247,7 @@ jobs:
             cmake
               -S .
               -B build
-              ${toolset_args}
+              ${generator_args}
               -DCMAKE_BUILD_TYPE=${{ matrix.config.build_type }}
               -DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
               # The caller’s `standards` input; otherwise the newest Standard
