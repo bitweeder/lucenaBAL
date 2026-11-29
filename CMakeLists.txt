@@ -140,6 +140,11 @@ set (
 	CACHE STRING
 	"C++ Standard modes in which to build the false-negative tests: numbers (17 or later) and/or `latest`, the newest the compiler supports")
 
+option (
+	LBAL_FALSE_NEGATIVE_BATCH
+	"Run the false-negative tests' configure-time compiles as one parallel build per mode (Makefile and Ninja generators only)"
+	ON)
+
 cmake_dependent_option (
 	LBAL_BUILD_ALL_FEATURE_TESTS
 	"Build both the false-positive and the false-negative tests"

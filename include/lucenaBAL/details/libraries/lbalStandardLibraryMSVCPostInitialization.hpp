@@ -493,14 +493,17 @@
   //	The MSVC STL ships these in older modes than their SD-6 macros say. Found
   //	by CI’s C++17 and C++20 runs with MSVC and clang-cl on VS 2026, where the
   //	probes compile cleanly even under clang’s `-Werror`; earlier releases
-  //	aren’t checked, so they keep `0`.
+  //	aren’t checked, so they keep `0`. These are library features, so the gate
+  //	is the STL’s own version, which is `145` from VS 2026 on (`143` for VS
+  //	2022) whatever the compiler: under clang-cl, `_MSC_VER` is clang’s
+  //	MSVC-compatibility version and doesn’t track the toolset.
   //	- P1065R2: `std::invoke` is `constexpr` in C++17.
   //	- P2602R2 (poison pills) and P2609R3 (relaxed indirect callable concepts)
   //	  apply to C++20, as with libstdc++ and libc++, although the STL
   //	  changelog lists them as C++23 features (VS 2022 17.6 and 17.7).
   //	  P2655R3 (`LBAL_LIBCPP23_COMMON_REFERENCE`) doesn’t: its probe still
   //	  fails in C++20.
-  #if (_MSC_VER >= 1950)
+  #if defined(_MSVC_STL_VERSION) && (_MSVC_STL_VERSION >= 145)
     #if (LBAL_cpp_version > LBAL_CPP14_VERSION)                                \
         && !defined(LBAL_LIBCPP20_CONSTEXPR_FUNCTIONAL_INVOKE)
       #define LBAL_LIBCPP20_CONSTEXPR_FUNCTIONAL_INVOKE 201907L

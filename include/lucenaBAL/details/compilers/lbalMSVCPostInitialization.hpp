@@ -474,6 +474,44 @@
     #endif  //	1951
   #endif    //	LBAL_CPP20_VERSION
 
+  //	SEEME
+  //	MSVC accepts these C++20 and C++23 features in older modes without any
+  //	diagnostic, even with `/permissive-` and `/WX`, so they count as
+  //	available there; clang-cl rejects all of them. Found by CI’s C++17 and
+  //	C++20 runs on VS 2026; older toolsets aren’t checked. Where a fixup above
+  //	already covers the newer modes, this only adds the older ones.
+  #if (_MSC_VER >= 1950) && (LBAL_cpp_version > LBAL_CPP14_VERSION)
+    //	P1330R0: changing the active member of a union in constant evaluation.
+    #if !defined(LBAL_CPP20_CONSTEXPR_CHANGE_ACTIVE_UNION_MEMBER)
+      #define LBAL_CPP20_CONSTEXPR_CHANGE_ACTIVE_UNION_MEMBER 202002L
+    #endif
+
+    #if !defined(LBAL_CPP20_CONSTEXPR_UNION_ALTERATION)
+      #define LBAL_CPP20_CONSTEXPR_UNION_ALTERATION 201811L
+    #endif
+
+    //	P0704R1: `const&`-qualified pointers to members on rvalues.
+    #if !defined(LBAL_CPP20_CONST_REF_QUALIFIED_POINTERS_TO_MEMBERS)
+      #define LBAL_CPP20_CONST_REF_QUALIFIED_POINTERS_TO_MEMBERS 1L
+    #endif
+
+    //	P0941R2: `<version>` and the SD-6 macros.
+    #if !defined(LBAL_CPP20_INTEGRATING_OUR_FEATURE_TEST_MACROS)
+      #define LBAL_CPP20_INTEGRATING_OUR_FEATURE_TEST_MACROS 1L
+    #endif
+
+    //	P2242R3: non-literal variables, labels and `goto` in constexpr
+    //	functions.
+    #if !defined(LBAL_CPP23_CONSTEXPR_NON_LITERAL_VARIABLES)
+      #define LBAL_CPP23_CONSTEXPR_NON_LITERAL_VARIABLES 202110L
+    #endif
+
+    //	P2582R1: class template argument deduction from inherited constructors.
+    #if !defined(LBAL_CPP23_DEDUCTION_GUIDES_FROM_INHERITED_CONSTRUCTORS)
+      #define LBAL_CPP23_DEDUCTION_GUIDES_FROM_INHERITED_CONSTRUCTORS 202207L
+    #endif
+  #endif
+
   //	VERME
   //	MSVC advertises `__cpp_range_based_for >= 202211L`, but doesn’t extend
   //	the lifetime of temporaries in the range-initializer (P2718R0); the
