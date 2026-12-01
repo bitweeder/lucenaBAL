@@ -376,10 +376,18 @@ LBAL_FP_TEST(LIBCPP26, ATOMIC_MIN_MAX_FLOAT) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_ATOMIC_MIN_MAX_FLOAT);
 #if LBAL_LIBCPP26_ATOMIC_MIN_MAX_FLOAT
   //	SEEME
+  //	P3008R6 also adds `fetch_fminimum`, `fetch_fmaximum` and their `_num`
+  //	forms, with defined results for NaN and signed zeros. `fetch_min` and
+  //	`fetch_max` alone don’t isolate the paper: libstdc++ 16 has them for
+  //	floating-point types, reporting only P0493R5 (`202403L`), but not the
+  //	others. The new member names are from the paper and unverified.
   std::atomic<double> a{1.5};
 
   EXPECT_EQ(a.fetch_max(2.5), 1.5);
   EXPECT_EQ(a.load(), 2.5);
+  EXPECT_EQ(a.fetch_fmaximum_num(3.5), 2.5);
+  EXPECT_EQ(a.fetch_fminimum(-1.0), 3.5);
+  EXPECT_EQ(a.load(), -1.0);
 #endif
 }
 
@@ -680,8 +688,15 @@ LBAL_FP_TEST(LIBCPP26, FORMAT_PATH_FIXES) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_FORMAT_PATH_FIXES);
 #if LBAL_LIBCPP26_FORMAT_PATH_FIXES
   //	SEEME
-  //	The `g` option formats the generic form (P2319R5).
-  EXPECT_EQ(std::format("{:g}", std::filesystem::path("a/b")), "a/b");
+  //	P2319R5 adds `system_encoded_string` and
+  //	`generic_system_encoded_string`, and deprecates `string` and
+  //	`generic_string`. The `g` format option is P2845R8’s (`202403L`), so it
+  //	doesn’t isolate this paper: libstdc++ 16 has it without P2319R5. The
+  //	names are from the paper and unverified.
+  std::filesystem::path p("a/b");
+
+  EXPECT_EQ(p.system_encoded_string(), "a/b");
+  EXPECT_EQ(p.generic_system_encoded_string(), "a/b");
 #endif
 }
 
@@ -1188,9 +1203,16 @@ LBAL_FP_TEST(LIBCPP26, FUNCTION_REF_RENAME_NONTYPE) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_FUNCTION_REF_RENAME_NONTYPE);
 #if LBAL_LIBCPP26_FUNCTION_REF_RENAME_NONTYPE
   //	SEEME
-  //	`std::nontype` became `std::constant_arg` (P3774R1); the name is from
-  //	the paper and unverified.
+  //	`std::nontype` became `std::constant_arg` (P3774R1); that name is from
+  //	the paper and unverified. P3948R1 then replaced `constant_arg` with
+  //	`constant_wrapper`, so a library with that paper (libstdc++ 16) has only
+  //	`std::cw`; the probe uses it there, as for a `_RENAMING` token. Checked
+  //	against libstdc++ 16.
+  #if LBAL_LIBCPP26_FUNCTION_REF_CONSTANT_WRAPPER
+  std::function_ref<int(int)> f(std::cw<&lbal_fp_libcpp26::twice>);
+  #else
   std::function_ref<int(int)> f(std::constant_arg<&lbal_fp_libcpp26::twice>);
+  #endif
 
   EXPECT_EQ(f(3), 6);
 #endif
@@ -2364,12 +2386,23 @@ LBAL_FP_TEST(LIBCPP26, SUBMDSPAN_PADDED) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_SUBMDSPAN_PADDED);
 #if LBAL_LIBCPP26_SUBMDSPAN_PADDED
   //	SEEME
-  using Mapping
-      = std::layout_right_padded<4>::mapping<std::dextents<std::size_t, 2>>;
-  Mapping mapping(std::dextents<std::size_t, 2>(2, 3));
+  //	P2642R6 also specifies `submdspan` for the padded layouts, so the probe
+  //	slices one; clang 19 has the padded layouts with libstdc++ 16 but can’t
+  //	compile `submdspan` there. Checked against gcc 16 and clang 20–22 with
+  //	libstdc++ 16.
+  using Extents = std::dextents<std::size_t, 2>;
+  using Mapping = std::layout_right_padded<4>::mapping<Extents>;
+  Mapping mapping(Extents(2, 3));
 
   EXPECT_EQ(mapping.stride(0), 4u);
   EXPECT_EQ(mapping.required_span_size(), 7u);
+
+  int data[8] = {0, 1, 2, 3, 4, 5, 6, 7};
+  std::mdspan<int, Extents, std::layout_right_padded<4>> m(data, mapping);
+  auto row = std::submdspan(m, 1, std::full_extent);
+
+  EXPECT_EQ(row.extent(0), 3u);
+  EXPECT_EQ(row[2], 6);
 #endif
 }
 

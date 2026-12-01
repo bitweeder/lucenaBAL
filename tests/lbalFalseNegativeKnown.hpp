@@ -70,6 +70,15 @@ known_absent(std::string_view token) {
     return "libc++ lists P3370R1 (C23 library headers) as not implemented; "
            "the C library provides the functions";
   }
+  #if _LIBCPP_VERSION < 210000
+  //	libc++ 19 and 20 already format chrono types in the C locale unless `L`
+  //	is given, as far as the probe can tell, but their status pages list
+  //	P2372R3 as in progress; it’s complete from 21.
+  if (token == "LBAL_LIBCPP23_FORMAT_LOCALE") {
+    return "libc++ before 21 lists P2372R3 (locale handling in chrono "
+           "formatters) as in progress";
+  }
+  #endif
   #if _LIBCPP_VERSION < 220000
   //	libc++ 21 already constrains the `pair`, `tuple`, `optional`, `variant`
   //	and `reference_wrapper` comparisons, so the probe compiles, but its

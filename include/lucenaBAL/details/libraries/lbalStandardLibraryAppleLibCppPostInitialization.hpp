@@ -382,8 +382,10 @@
   //	`<version>` leaves `__cpp_lib_format` commented out; libc++ 19 is the
   //	first to define it. We use `202106L`, the value libc++ left commented
   //	out, since P2372R3, which shares `202110L` with P2418R2, isn’t done
-  //	until 21; P2418R2 itself is reported through
-  //	`LBAL_LIBCPP23_FORMAT_GENERATOR`. See libc++’s
+  //	until 21. P2418R2 is listed as complete from 15, but libc++ 17 and 18
+  //	reject a format string whose argument’s formatter needs a non-`const`
+  //	object, so `LBAL_LIBCPP23_FORMAT_GENERATOR` stays `0` there (checked
+  //	against upstream libc++ 17 and 18). See libc++’s
   //	`docs/Status/Cxx20Papers.csv`.
   //
   //	Formatting floating-point values needs floating-point `to_chars`, which
@@ -411,9 +413,6 @@
       #endif
       #if !defined(LBAL_LIBCPP23_FORMAT)
         #define LBAL_LIBCPP23_FORMAT 202106L
-      #endif
-      #if !defined(LBAL_LIBCPP23_FORMAT_GENERATOR)
-        #define LBAL_LIBCPP23_FORMAT_GENERATOR 202110L
       #endif
     #endif
   #endif
@@ -506,6 +505,70 @@
       #if !defined(LBAL_LIBCPP20_STRING_VIEW_CONSTEXPR_ITERATOR)               \
           && __has_include(<string_view>)
         #define LBAL_LIBCPP20_STRING_VIEW_CONSTEXPR_ITERATOR 201803L
+      #endif
+    #endif
+  #endif
+
+  //	SEEME libc++ 17 and 18 report `__cpp_lib_ranges` as `202207L` in C++20
+  //	and later, but P2387R3 (`range_adaptor_closure`) is only complete from
+  //	19, and P2494R2 (move-only types in range adaptors) only applies in
+  //	C++23 before 19. Mapped from the libc++ header, where upstream libc++
+  //	17–19 were checked.
+  #if (_LIBCPP_VERSION < 190000)
+    #if LBAL_LIBCPP23_RANGES_USER_ADAPTOR_PIPES
+      #undef LBAL_LIBCPP23_RANGES_USER_ADAPTOR_PIPES
+      #define LBAL_LIBCPP23_RANGES_USER_ADAPTOR_PIPES 0
+    #endif
+    #if (LBAL_cpp_version <= LBAL_CPP20_VERSION)                               \
+        && LBAL_LIBCPP23_RANGES_SUPPORT_MOVE_ONLY_TYPES
+      #undef LBAL_LIBCPP23_RANGES_SUPPORT_MOVE_ONLY_TYPES
+      #define LBAL_LIBCPP23_RANGES_SUPPORT_MOVE_ONLY_TYPES 0
+    #endif
+  #endif
+
+  //	C++17: libc++ 17 declares `atomic_signed_lock_free` and
+  //	`atomic_unsigned_lock_free` from C++17; 18 limits them to C++20.
+  #if (_LIBCPP_VERSION >= 170000)                                              \
+      && (_LIBCPP_VERSION < 180000)                                            \
+      && (LBAL_cpp_version > LBAL_CPP14_VERSION)                               \
+      && (LBAL_cpp_version <= LBAL_CPP17_VERSION)                              \
+      && !defined(LBAL_LIBCPP20_ATOMIC_LOCK_FREE_TYPE_ALIASES)                 \
+      && __has_include(<atomic>)
+    #define LBAL_LIBCPP20_ATOMIC_LOCK_FREE_TYPE_ALIASES 201907L
+  #endif
+
+  //	C++20 and later: libc++ ships these before 20, but only sets their
+  //	macros from 20; its status pages (`Cxx20Papers.csv`, `Cxx2cPapers.csv`
+  //	on `release/20.x`) say so. P0020R6 (floating-point atomics, libc++ 18),
+  //	P1020R1 and P1973R1 (`make_shared_for_overwrite` and friends, 16),
+  //	P2231R1 (`constexpr` `optional` and `variant`, 19) and, in C++26,
+  //	P2637R3 (member `visit` of `variant`, 19). None of these needs the OS’s
+  //	dylib beyond what the base feature does. The synchronization library’s
+  //	C++14 and C++17 fixup in the libc++ header isn’t mapped here, since it
+  //	depends on the deployment target. Mapped from the libc++ header; not
+  //	tested against Apple’s libc++.
+  #if (LBAL_cpp_version > LBAL_CPP17_VERSION) && (_LIBCPP_VERSION < 200000)
+    #if (_LIBCPP_VERSION >= 180000)                                            \
+        && !defined(LBAL_LIBCPP20_ATOMIC_FLOAT)                                \
+        && __has_include(<atomic>)
+      #define LBAL_LIBCPP20_ATOMIC_FLOAT 201711L
+    #endif
+    #if (_LIBCPP_VERSION >= 160000)                                            \
+        && !defined(LBAL_LIBCPP20_SMART_PTR_FOR_OVERWRITE)                     \
+        && __has_include(<memory>)
+      #define LBAL_LIBCPP20_SMART_PTR_FOR_OVERWRITE 202002L
+    #endif
+    #if (_LIBCPP_VERSION >= 190000)
+      #if !defined(LBAL_LIBCPP23_OPTIONAL_CONSTEXPR) && __has_include(<optional>)
+        #define LBAL_LIBCPP23_OPTIONAL_CONSTEXPR 202106L
+      #endif
+      #if !defined(LBAL_LIBCPP23_VARIANT_CONSTEXPR) && __has_include(<variant>)
+        #define LBAL_LIBCPP23_VARIANT_CONSTEXPR 202106L
+      #endif
+      #if (LBAL_cpp_version > LBAL_CPP23_VERSION)                              \
+          && !defined(LBAL_LIBCPP26_VARIANT_VISITOR)                           \
+          && __has_include(<variant>)
+        #define LBAL_LIBCPP26_VARIANT_VISITOR 202306L
       #endif
     #endif
   #endif
@@ -682,9 +745,9 @@
   //	`atomic_flag_test_explicit` in every mode; only `wait`/`notify` and the
   //	clearing default constructor are C++20-only. `__cpp_lib_atomic_flag_test`
   //	is defined from C++20, so the token is set in older modes here. Checked
-  //	against the headers on `release/19.x` to `release/23.x`; found by CI’s
+  //	against the headers on `release/17.x` to `release/23.x`; found by CI’s
   //	C++17 run on macOS.
-  #if (_LIBCPP_VERSION >= 190000) && !defined(LBAL_LIBCPP20_ATOMIC_FLAG_TEST)
+  #if (_LIBCPP_VERSION >= 170000) && !defined(LBAL_LIBCPP20_ATOMIC_FLAG_TEST)
     #define LBAL_LIBCPP20_ATOMIC_FLAG_TEST 201907L
   #endif
 #else

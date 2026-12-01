@@ -144,6 +144,36 @@
     #endif
   #endif
 
+  //	SEEME LLVM 17 and 18 predefine `__cpp_constexpr` as `202211L`
+  //	(P2647R1), but P2448R2 (relaxing `constexpr` restrictions) only from
+  //	LLVM 19, Apple clang 17; see clang’s C++ status page. Before that, a
+  //	`constexpr` function with a non-literal parameter or return type is
+  //	still an error. Mapped from the clang header, where clang 17 and 18 fail
+  //	the probe.
+  #if (__clang_major__ < 17) && LBAL_CPP23_CONSTEXPR_RELAX_RESTRICTIONS
+    #undef LBAL_CPP23_CONSTEXPR_RELAX_RESTRICTIONS
+    #define LBAL_CPP23_CONSTEXPR_RELAX_RESTRICTIONS 0
+  #endif
+
+  //	SEEME clang implements P1330R0 (changing the active member of a union in
+  //	a `constexpr` function) from LLVM 10, Apple clang 12, and P0847R7
+  //	(deducing `this`) from LLVM 18, Apple clang 17, without reporting them:
+  //	`__cpp_constexpr` stays at `201907L` in C++20 until LLVM 21, and
+  //	`__cpp_explicit_this_parameter` is only predefined from LLVM 20. See
+  //	clang’s C++ status page; mapped from the clang header.
+  #if (LBAL_cpp_version > LBAL_CPP17_VERSION)                                  \
+      && (__clang_major__ >= 12)                                               \
+      && !LBAL_CPP20_CONSTEXPR_CHANGE_ACTIVE_UNION_MEMBER
+    #undef LBAL_CPP20_CONSTEXPR_CHANGE_ACTIVE_UNION_MEMBER
+    #define LBAL_CPP20_CONSTEXPR_CHANGE_ACTIVE_UNION_MEMBER 202002L
+  #endif
+  #if (LBAL_cpp_version > LBAL_CPP20_VERSION)                                  \
+      && (__clang_major__ >= 17)                                               \
+      && !LBAL_CPP23_EXPLICIT_THIS_PARAMETER
+    #undef LBAL_CPP23_EXPLICIT_THIS_PARAMETER
+    #define LBAL_CPP23_EXPLICIT_THIS_PARAMETER 202110L
+  #endif
+
   //	SEEME clang implements P2963R3 (ordering of constraints involving fold
   //	expressions) from LLVM 19, Apple clang 17, without raising
   //	`__cpp_fold_expressions` past `201603L`; see clang’s C++ status page.
