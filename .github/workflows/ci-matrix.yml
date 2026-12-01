@@ -302,6 +302,22 @@ jobs:
       id: test
       shell: cmake -P {0}
       run: |
+        # Replay the Visual Studio environment that `Configure` saved: the
+        # `lbalInstall.FindPackage` test configures and builds a client with
+        # the same compiler, which needs it (`INCLUDE`, `LIB` and the like).
+        if ("${{ runner.os }}" STREQUAL "Windows"
+            AND NOT "x${{ matrix.config.environment_script }}" STREQUAL "x")
+          file(
+            STRINGS
+              environment_script_output.txt output_lines)
+
+          foreach(line IN LISTS output_lines)
+            if (line MATCHES "^([a-zA-Z0-9_-]+)=(.*)$")
+              set(ENV{${CMAKE_MATCH_1}} "${CMAKE_MATCH_2}")
+            endif()
+          endforeach()
+        endif()
+
         include(ProcessorCount)
         ProcessorCount(N)
 
@@ -330,6 +346,22 @@ jobs:
       if: failure() && steps.test.outcome == 'failure'
       shell: cmake -P {0}
       run: |
+        # Replay the Visual Studio environment that `Configure` saved: the
+        # `lbalInstall.FindPackage` test configures and builds a client with
+        # the same compiler, which needs it (`INCLUDE`, `LIB` and the like).
+        if ("${{ runner.os }}" STREQUAL "Windows"
+            AND NOT "x${{ matrix.config.environment_script }}" STREQUAL "x")
+          file(
+            STRINGS
+              environment_script_output.txt output_lines)
+
+          foreach(line IN LISTS output_lines)
+            if (line MATCHES "^([a-zA-Z0-9_-]+)=(.*)$")
+              set(ENV{${CMAKE_MATCH_1}} "${CMAKE_MATCH_2}")
+            endif()
+          endforeach()
+        endif()
+
         # Rerun only the tests that failed, serially, so their complete output
         # is grouped together at the end of the log. The job has already
         # failed, so the result is deliberately ignored.
