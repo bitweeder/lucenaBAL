@@ -12,8 +12,8 @@
 # one prefix such as a user name (`bitweeder/develop-examples`), runs the full
 # build-and-test matrix in `ci-matrix.yml`, in every language mode. It
 # publishes nothing but logs (failing tests’ logs are uploaded as artifacts):
-# no install archives, no release, and no docs, since `doxygen.yml` only runs
-# for `main`.
+# no package, no release, and no docs, since `doxygen.yml` only runs for
+# `main`.
 
 name: Develop
 
@@ -40,6 +40,5 @@ jobs:
     uses: ./.github/workflows/ci-matrix.yml
     with:
       standards: "17;20;23;latest"
-      upload_archives: false
 
 ...

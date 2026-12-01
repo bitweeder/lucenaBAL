@@ -89,6 +89,10 @@ set (
 		LBAL_LIBCPP26_SUBMDSPAN_FUTURE_PROOF
 		LBAL_LIBCPP26_SUBMDSPAN_UPDATE
 		LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING
+		#	P4451R2 (the always-enforced contract label) wasn’t available, so
+		#	these only check the C++26 contracts they build on.
+		LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED
+		LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
 		#	Needs a wider `intmax_t` than 64-bit implementations have.
 		LBAL_LIBCPP26_RATIO
 		#	Replacing the contract-violation handler can’t be observed in-process.

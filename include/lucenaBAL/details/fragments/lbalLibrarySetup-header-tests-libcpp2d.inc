@@ -10,6 +10,16 @@
 
 ------------------------------------------------------------------------------*/
 
+#if LBAL_LIBCPP2D_ANY_VIEW
+  #if LBAL_HAS_HEADER_RANGES != 1
+    #undef LBAL_LIBCPP2D_ANY_VIEW
+    #define LBAL_LIBCPP2D_ANY_VIEW 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_ANY_VIEW: <ranges> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_ANY_VIEW
+
 #if LBAL_LIBCPP2D_BITOPS_BETTER_SHIFTING
   #if LBAL_HAS_HEADER_BIT != 1
     #undef LBAL_LIBCPP2D_BITOPS_BETTER_SHIFTING
@@ -30,16 +40,45 @@ LBAL_CPP_WARNING(
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP2D_BITOPS_PERMUTATIONS
 
+#if LBAL_LIBCPP2D_CLMUL
+  #if LBAL_HAS_HEADER_NUMERIC != 1
+    #undef LBAL_LIBCPP2D_CLMUL
+    #define LBAL_LIBCPP2D_CLMUL 0
+LBAL_CPP_WARNING("Unable to validate LBAL_LIBCPP2D_CLMUL: <numeric> not found")
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_CLMUL
+
 #if LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING
-  #if LBAL_HAS_HEADER_TYPE_TRAITS != 1 || LBAL_HAS_HEADER_UTILITY != 1
+  #if LBAL_HAS_HEADER_UTILITY != 1
     #undef LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING
     #define LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING 0
 LBAL_CPP_WARNING(
-    "Unable to validate LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING: at least "
-    "one of {<type_traits>, <utility>} not found"
+    "Unable to validate LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING: "
+    "<utility> not found"
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING
+
+#if LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
+  #if LBAL_HAS_HEADER_CONTRACTS != 1
+    #undef LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
+    #define LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED: <contracts> "
+    "not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
+
+#if LBAL_LIBCPP2D_DESTROY_AT
+  #if LBAL_HAS_HEADER_MEMORY != 1
+    #undef LBAL_LIBCPP2D_DESTROY_AT
+    #define LBAL_LIBCPP2D_DESTROY_AT 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_DESTROY_AT: <memory> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_DESTROY_AT
 
 #if LBAL_LIBCPP2D_EXPECTED_UEXPECTED
   #if LBAL_HAS_HEADER_EXPECTED != 1
@@ -50,6 +89,17 @@ LBAL_CPP_WARNING(
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP2D_EXPECTED_UEXPECTED
+
+#if LBAL_LIBCPP2D_FORMAT_ERROR_CODE
+  #if LBAL_HAS_HEADER_SYSTEM_ERROR != 1
+    #undef LBAL_LIBCPP2D_FORMAT_ERROR_CODE
+    #define LBAL_LIBCPP2D_FORMAT_ERROR_CODE 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_FORMAT_ERROR_CODE: <system_error> not "
+    "found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_FORMAT_ERROR_CODE
 
 #if LBAL_LIBCPP2D_HAZARD_POINTER_BATCHES
   #if LBAL_HAS_HEADER_HAZARD_POINTER != 1
@@ -62,6 +112,101 @@ LBAL_CPP_WARNING(
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP2D_HAZARD_POINTER_BATCHES
 
+#if LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION
+  #if LBAL_HAS_HEADER_HAZARD_POINTER != 1
+    #undef LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION
+    #define LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION: "
+    "<hazard_pointer> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION
+
+#if LBAL_LIBCPP2D_MAP_LOOKUP
+  #if LBAL_HAS_HEADER_FLAT_MAP != 1                                            \
+      || LBAL_HAS_HEADER_MAP != 1                                              \
+      || LBAL_HAS_HEADER_UNORDERED_MAP != 1
+    #undef LBAL_LIBCPP2D_MAP_LOOKUP
+    #define LBAL_LIBCPP2D_MAP_LOOKUP 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_MAP_LOOKUP: at least one of {<flat_map>, "
+    "<map>, <unordered_map>} not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_MAP_LOOKUP
+
+#if LBAL_LIBCPP2D_MDSPAN_COPY
+  #if LBAL_HAS_HEADER_MDSPAN != 1
+    #undef LBAL_LIBCPP2D_MDSPAN_COPY
+    #define LBAL_LIBCPP2D_MDSPAN_COPY 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_MDSPAN_COPY: <mdspan> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_MDSPAN_COPY
+
+#if LBAL_LIBCPP2D_OPTIONAL_GET
+  #if LBAL_HAS_HEADER_OPTIONAL != 1
+    #undef LBAL_LIBCPP2D_OPTIONAL_GET
+    #define LBAL_LIBCPP2D_OPTIONAL_GET 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_OPTIONAL_GET: <optional> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_OPTIONAL_GET
+
+#if LBAL_LIBCPP2D_POINTER_TAG_PAIR
+  #if LBAL_HAS_HEADER_MEMORY != 1
+    #undef LBAL_LIBCPP2D_POINTER_TAG_PAIR
+    #define LBAL_LIBCPP2D_POINTER_TAG_PAIR 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_POINTER_TAG_PAIR: <memory> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_POINTER_TAG_PAIR
+
+#if LBAL_LIBCPP2D_RANGES_SLICE
+  #if LBAL_HAS_HEADER_RANGES != 1
+    #undef LBAL_LIBCPP2D_RANGES_SLICE
+    #define LBAL_LIBCPP2D_RANGES_SLICE 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_RANGES_SLICE: <ranges> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_RANGES_SLICE
+
+#if LBAL_LIBCPP2D_SIMD_BITOPS
+  #if LBAL_HAS_HEADER_SIMD != 1
+    #undef LBAL_LIBCPP2D_SIMD_BITOPS
+    #define LBAL_LIBCPP2D_SIMD_BITOPS 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_SIMD_BITOPS: <simd> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_SIMD_BITOPS
+
+#if LBAL_LIBCPP2D_SIMD_BITOPS_BETTER_SHIFTING
+  #if LBAL_HAS_HEADER_SIMD != 1
+    #undef LBAL_LIBCPP2D_SIMD_BITOPS_BETTER_SHIFTING
+    #define LBAL_LIBCPP2D_SIMD_BITOPS_BETTER_SHIFTING 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_SIMD_BITOPS_BETTER_SHIFTING: <simd> not "
+    "found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_SIMD_BITOPS_BETTER_SHIFTING
+
+#if LBAL_LIBCPP2D_SIMD_CLMUL
+  #if LBAL_HAS_HEADER_SIMD != 1
+    #undef LBAL_LIBCPP2D_SIMD_CLMUL
+    #define LBAL_LIBCPP2D_SIMD_CLMUL 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_SIMD_CLMUL: <simd> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_SIMD_CLMUL
+
 #if LBAL_LIBCPP2D_SIMD_IOTA
   #if LBAL_HAS_HEADER_SIMD != 1
     #undef LBAL_LIBCPP2D_SIMD_IOTA
@@ -69,6 +214,31 @@ LBAL_CPP_WARNING(
 LBAL_CPP_WARNING("Unable to validate LBAL_LIBCPP2D_SIMD_IOTA: <simd> not found")
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP2D_SIMD_IOTA
+
+#if LBAL_LIBCPP2D_STRUCTURAL_TYPES
+  #if LBAL_HAS_HEADER_OPTIONAL != 1                                            \
+      || LBAL_HAS_HEADER_SPAN != 1                                             \
+      || LBAL_HAS_HEADER_STRING_VIEW != 1                                      \
+      || LBAL_HAS_HEADER_TUPLE != 1                                            \
+      || LBAL_HAS_HEADER_VARIANT != 1
+    #undef LBAL_LIBCPP2D_STRUCTURAL_TYPES
+    #define LBAL_LIBCPP2D_STRUCTURAL_TYPES 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_STRUCTURAL_TYPES: at least one of "
+    "{<optional>, <span>, <string_view>, <tuple>, <variant>} not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_STRUCTURAL_TYPES
+
+#if LBAL_LIBCPP2D_THREAD_ATTRIBUTES
+  #if LBAL_HAS_HEADER_THREAD != 1
+    #undef LBAL_LIBCPP2D_THREAD_ATTRIBUTES
+    #define LBAL_LIBCPP2D_THREAD_ATTRIBUTES 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_THREAD_ATTRIBUTES: <thread> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_THREAD_ATTRIBUTES
 
 #if LBAL_LIBCPP2D_TO_CHARS_FIX_FLOAT
   #if LBAL_HAS_HEADER_CHARCONV != 1
@@ -79,3 +249,13 @@ LBAL_CPP_WARNING(
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP2D_TO_CHARS_FIX_FLOAT
+
+#if LBAL_LIBCPP2D_VIEW_INTERFACE
+  #if LBAL_HAS_HEADER_RANGES != 1
+    #undef LBAL_LIBCPP2D_VIEW_INTERFACE
+    #define LBAL_LIBCPP2D_VIEW_INTERFACE 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP2D_VIEW_INTERFACE: <ranges> not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP2D_VIEW_INTERFACE

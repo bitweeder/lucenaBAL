@@ -237,25 +237,31 @@ add_library (
 	ALIAS
 		${PROJECT_NAME})
 
-# Use generators to ensure that the headers are installed in the proper
-# locations, as defined by GNUInstallDirs.
+# The include root, so clients write `#include <lucenaBAL/lucenaBAL.hpp>`;
+# the headers include each other the same way.
 target_include_directories(
   ${PROJECT_NAME}
-  INTERFACE $<BUILD_INTERFACE:${${PROJECT_NAME}_SOURCE_DIR}/include/${PROJECT_NAME}>
-            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME}>)
+  INTERFACE $<BUILD_INTERFACE:${${PROJECT_NAME}_SOURCE_DIR}/include>
+            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
 
-if(MSVC)
-	# SEEME (bitweeder) MSVC does not yet support `cxx_std_26`.
-  target_compile_options(
-	  ${PROJECT_NAME}
-		INTERFACE
-		  /std:c++latest)
-else()
-  target_compile_features(
-	  ${PROJECT_NAME}
-	  INTERFACE
-		  cxx_std_26)
-endif()
+# The installed package is the same for every platform and compiler, so
+# anything that depends on them is a generator expression, evaluated in the
+# consuming project, or is set by `lucenaBALConfig.cmake` there (see
+# `tools/cmake/lbalTargetPlatform.cmake`).
+#
+# SEEME (bitweeder) MSVC does not yet support `cxx_std_26`, so MSVC-style
+# front ends (MSVC and clang-cl) get `/std:c++latest` instead.
+set (LBAL_MSVC_FRONTEND "$<STREQUAL:$<CXX_COMPILER_FRONTEND_VARIANT>,MSVC>")
+
+target_compile_options(
+  ${PROJECT_NAME}
+  INTERFACE
+    $<${LBAL_MSVC_FRONTEND}:/std:c++latest>)
+
+target_compile_features(
+  ${PROJECT_NAME}
+  INTERFACE
+    $<$<NOT:${LBAL_MSVC_FRONTEND}>:cxx_std_26>)
 
 # Customized packaging boilerplate
 target_compile_definitions (
@@ -273,55 +279,10 @@ target_compile_definitions (
 		$<$<CONFIG:DEBUG>:LBAL_CONFIG_debug=1>
 )
 
-# SEEME (bitweeder) tvOS, watchOS and visionOS share the iOS path in the
-# headers, so they report as LBAL_TARGET_OS_IOS; only `LBAL_PACKAGING_API`
-# keeps the real name. A Simulator build is recognized from the sysroot
-# (e.g. `-DCMAKE_OSX_SYSROOT=iphonesimulator`) and also sets
-# LBAL_TARGET_OS_IOS_SIM. With the Xcode generator, the sysroot must be chosen
-# when configuring: switching SDKs inside Xcode afterwards can’t change these
-# definitions.
-if ("${CMAKE_SYSTEM_NAME}" STREQUAL "Darwin")
-	target_compile_definitions (
-		${PROJECT_NAME}
-		INTERFACE
-			LBAL_PACKAGING_API="macOS"
-			LBAL_TARGET_OS_MACOS=1
-	)
-elseif ("${CMAKE_SYSTEM_NAME}" MATCHES "^(iOS|tvOS|watchOS|visionOS)$")
-	target_compile_definitions (
-		${PROJECT_NAME}
-		INTERFACE
-			LBAL_PACKAGING_API="${CMAKE_SYSTEM_NAME}"
-			LBAL_TARGET_OS_IOS=1
-	)
-
-	if ("${CMAKE_OSX_SYSROOT}" MATCHES "[Ss]imulator")
-		target_compile_definitions (
-			${PROJECT_NAME}
-			INTERFACE
-				LBAL_TARGET_OS_IOS_SIM=1
-		)
-	endif()
-elseif ("${CMAKE_SYSTEM_NAME}" MATCHES "Windows")
-	target_compile_definitions (
-		${PROJECT_NAME}
-		INTERFACE
-			LBAL_PACKAGING_API="WinAPI"
-			LBAL_TARGET_OS_WINAPI=1
-	)
-elseif ("${CMAKE_SYSTEM_NAME}" MATCHES "Linux" OR
-		"${CMAKE_SYSTEM_NAME}" MATCHES "FreeBSD" OR
-		"${CMAKE_SYSTEM_NAME}" MATCHES "NetBSD" OR
-		"${CMAKE_SYSTEM_NAME}" MATCHES "OpenBSD")
-	target_compile_definitions (
-		${PROJECT_NAME}
-		INTERFACE
-			LBAL_PACKAGING_API="X11"
-			LBAL_TARGET_OS_X11=1
-	)
-else()
-	message (FATAL_ERROR "${PROJECT_NAME} does not appear to support this platform")
-endif()
+# The target platform (`LBAL_TARGET_OS_*` and `LBAL_PACKAGING_API`), for the
+# build tree only; installed copies get it from `lucenaBALConfig.cmake`.
+include (${PROJECT_SOURCE_DIR}/tools/cmake/lbalTargetPlatform.cmake)
+lbal_target_platform (${PROJECT_NAME} BUILD_INTERFACE)
 
 # Global linting
 #
@@ -423,73 +384,86 @@ endif()
 
 #[[#############################################################################
     install targets
+
+	The install tree is the distributable package: the headers, the CMake
+	package files and the license, the same for every platform. It must never
+	pick up test components (see `INSTALL_GTEST` in `tests/CMakeLists.txt`);
+	the `lbalInstall.FindPackage` test checks the installed file list.
 #]]
 
-# Note that we omit INCLUDE because INSTALL_INTERFACE already specifies it.
+# An interface library has no artifacts; INSTALL_INTERFACE gives its include
+# directory.
 install (
 	TARGETS
 		${PROJECT_NAME}
-    EXPORT
-    	${PROJECT_NAME}_Targets
-    ARCHIVE
-    	DESTINATION
-    		${CMAKE_INSTALL_LIBDIR}
-    LIBRARY
-			DESTINATION
-				${CMAKE_INSTALL_LIBDIR}
-    RUNTIME
-    	DESTINATION
-    		${CMAKE_INSTALL_BINDIR}
+	EXPORT
+		${PROJECT_NAME}_Targets
+)
+
+# Only the headers and their fragments: the source tree can hold other files
+# (`.DS_Store` and the like) that don’t belong in the package.
+install (
+	DIRECTORY
+		${PROJECT_SOURCE_DIR}/include/${PROJECT_NAME}
+	DESTINATION
+		${CMAKE_INSTALL_INCLUDEDIR}
+	FILES_MATCHING
+		PATTERN "*.hpp"
+		PATTERN "*.inc"
+)
+
+# The NCSA license requires binary distributions to carry the notice.
+install (
+	FILES
+		${PROJECT_SOURCE_DIR}/LICENSE.md
+	DESTINATION
+		${CMAKE_INSTALL_DOCDIR}
 )
 
 
 #[[#############################################################################
-    packaging configuration
+    package configuration
+
+	`find_package(lucenaBAL CONFIG)` finds these in
+	`<prefix>/share/lucenaBAL/cmake`. The version file is architecture
+	independent, since the library is header-only.
 #]]
 
 include (CMakePackageConfigHelpers)
 
+set (LBAL_PACKAGE_DIR "${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_NAME}/cmake")
+
 write_basic_package_version_file (
-	"${PROJECT_NAME}ConfigVersion.cmake"
-    VERSION ${PROJECT_VERSION}
-    COMPATIBILITY SameMajorVersion)
+	"${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
+	VERSION ${PROJECT_VERSION}
+	COMPATIBILITY SameMajorVersion
+	ARCH_INDEPENDENT)
 
 configure_package_config_file (
 	"${PROJECT_SOURCE_DIR}/tools/cmake/${PROJECT_NAME}Config.cmake.in"
 	"${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
 	INSTALL_DESTINATION
-		${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_NAME}/cmake
+		${LBAL_PACKAGE_DIR}
 )
-
-
-#[[#############################################################################
-    installation
-#]]
 
 install (
 	EXPORT
 		${PROJECT_NAME}_Targets
-    FILE
-    	${PROJECT_NAME}Targets.cmake
-    NAMESPACE
-    	${PROJECT_NAME}::
-    DESTINATION
-    	${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_NAME}/cmake
+	FILE
+		${PROJECT_NAME}Targets.cmake
+	NAMESPACE
+		${PROJECT_NAME}::
+	DESTINATION
+		${LBAL_PACKAGE_DIR}
 )
 
 install (
 	FILES
 		"${PROJECT_BINARY_DIR}/${PROJECT_NAME}Config.cmake"
-    "${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
-    DESTINATION
-    	${CMAKE_INSTALL_DATAROOTDIR}/${PROJECT_NAME}/tools/cmake
-)
-
-install (
-	DIRECTORY
-		${PROJECT_SOURCE_DIR}/include/${PROJECT_NAME}
+		"${PROJECT_BINARY_DIR}/${PROJECT_NAME}ConfigVersion.cmake"
+		"${PROJECT_SOURCE_DIR}/tools/cmake/lbalTargetPlatform.cmake"
 	DESTINATION
-		include
+		${LBAL_PACKAGE_DIR}
 )
 
 
@@ -511,9 +485,23 @@ endif()
 #[[#############################################################################
     packaging
 
-    FIXME (bitweeder) Currently unused.
+	`cpack` makes the one distributable package from the install tree: a
+	`.tar.xz` and a `.zip` with the same contents, named without a platform,
+	since the package is the same everywhere. Configure with
+	`-DBUILD_TESTING=OFF` to skip fetching GoogleTest; a test build packs the
+	same files. Source bundles aren’t made here: GitHub generates them from
+	the tagged sources.
 #]]
 
-#set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/LICENSE.md")
+set (CPACK_PACKAGE_NAME "${PROJECT_NAME}")
+set (CPACK_PACKAGE_VENDOR "Lucena")
+set (CPACK_PACKAGE_DESCRIPTION_SUMMARY "${PROJECT_DESCRIPTION}")
+set (CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set (CPACK_PACKAGE_FILE_NAME "${PROJECT_NAME}-${PROJECT_VERSION}")
+set (CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/LICENSE.md")
+set (CPACK_GENERATOR "TXZ;ZIP")
+set (CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
+set (CPACK_SOURCE_GENERATOR "")
+set (CPACK_VERBATIM_VARIABLES ON)
 
-#include(CPack)
+include (CPack)

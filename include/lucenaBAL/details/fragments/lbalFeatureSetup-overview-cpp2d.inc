@@ -36,6 +36,34 @@
 */
 
 /**
+  @def LBAL_CPP2D_0O_OCTALS
+  @brief `0o` prefix for octal literals
+  @details
+
+  SD-6 equivalent: `__cpp_0o_octals >= 202611L`. This token will have a value of
+  `0` if the proposal described here is not supported.
+  - `202611L` [P0085R5](https://wg21.link/P0085R5) Oo… adding a coherent
+  character sequence to begin octal-literals
+*/
+#ifndef LBAL_CPP2D_0O_OCTALS
+  #define LBAL_CPP2D_0O_OCTALS 0
+#endif
+
+/**
+  @def LBAL_CPP2D_BREAK_LABEL
+  @brief `break label;` and `continue label;`
+  @details
+
+  SD-6 equivalent: `__cpp_break_label >= 202611L`. This token will have a value
+  of `0` if the proposal described here is not supported.
+  - `202611L` [P3568R4](https://wg21.link/P3568R4) `break label;` and `continue
+  label;`
+*/
+#ifndef LBAL_CPP2D_BREAK_LABEL
+  #define LBAL_CPP2D_BREAK_LABEL 0
+#endif
+
+/**
   @def LBAL_CPP2D_CONCEPTS_CONDITIONAL_NOEXCEPT
   @brief Conditional `noexcept` specifiers in compound requirements
   @details
@@ -68,15 +96,31 @@
 #endif
 
 /**
+  @def LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED
+  @brief Early adoption of an always-enforced label
+  @details
+
+  SD-6 equivalent: `__cpp_contracts >= 202611L`. Note that `__cpp_contracts` has
+  multiple values associated with it from a number of different proposals, so
+  this token will have the value of the latest supported proposal, or `0` if the
+  proposal described here is not supported.
+  - `202611L` [P4451R2](https://wg21.link/P4451R2) **PDF** Early Adoption of an
+  Always-Enforced Label
+*/
+#ifndef LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED
+  #define LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED 0
+#endif
+
+/**
   @def LBAL_CPP2D_CONTRACTS_VIRTUAL
   @brief Contracts for C++: Virtual functions
   @details
 
-  SD-6 equivalent: `__cpp_contracts >= 202606L`. Note that `__cpp_contracts` has
+  SD-6 equivalent: `__cpp_contracts >= 202612L`. Note that `__cpp_contracts` has
   multiple values associated with it from a number of different proposals, so
   this token will have the value of the latest supported proposal, or `0` if the
   proposal described here is not supported.
-  - `202606L` [P3097R3](https://wg21.link/P3097R3) **PDF** Contracts for C++:
+  - `202612L` [P3097R3](https://wg21.link/P3097R3) **PDF** Contracts for C++:
   Virtual functions
 */
 #ifndef LBAL_CPP2D_CONTRACTS_VIRTUAL
@@ -113,6 +157,22 @@
 */
 #ifndef LBAL_CPP2D_IMPL_COROUTINE_RETURN
   #define LBAL_CPP2D_IMPL_COROUTINE_RETURN 0
+#endif
+
+/**
+  @def LBAL_CPP2D_NAMED_CHARACTER_ESCAPES_MORE
+  @brief More named universal character escapes
+  @details
+
+  SD-6 equivalent: `__cpp_named_character_escapes >= 202606L`. Note that
+  `__cpp_named_character_escapes` has multiple values associated with it from a
+  number of different proposals, so this token will have the value of the latest
+  supported proposal, or `0` if the proposal described here is not supported.
+  - `202606L` [P3733R1](https://wg21.link/P3733R1) More named universal
+  character escapes
+*/
+#ifndef LBAL_CPP2D_NAMED_CHARACTER_ESCAPES_MORE
+  #define LBAL_CPP2D_NAMED_CHARACTER_ESCAPES_MORE 0
 #endif
 
 /**

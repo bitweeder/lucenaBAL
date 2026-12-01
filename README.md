@@ -70,21 +70,27 @@ cmake --build build --target install
 ```
 
 This will generate headers and test binaries in the build directory (docs too, if you add `-DLBAL_BUILD_DOCS=ON`; see below), then install to subdirectories in an optionally-specified directory (the default is `/usr/local` if `-DCMAKE_INSTALL_PREFIX` is not provided):
-- headers will go into `include/`
-- CMake configs will go into `share/`
+- headers will go into `include/lucenaBAL/`
+- CMake package files will go into `share/lucenaBAL/cmake/`
+- the license will go into `share/doc/lucenaBAL/`
 
-Note that if installing to `/usr/local`, you may need to replace the last line with `cd build && sudo make install`; tests and docs will always remain in the `build` directory.
+Note that if installing to `/usr/local`, you may need to replace the last line with `cd build && sudo make install`; tests and docs will always remain in the `build` directory, and nothing from the tests is installed.
+
+Alternatively, each [release](https://github.com/bitweeder/lucenaBAL/releases) includes a prebuilt package, `lucenaBAL-<version>.tar.xz` (or `.zip`), with the same contents as an install. There is only one package for every platform and compiler, since the library is header-only. Unpack it anywhere and point CMake at it, e.g. with `-DCMAKE_PREFIX_PATH=/path/to/lucenaBAL-<version>`; then, in your project:
+
+```cmake
+find_package(lucenaBAL 3 CONFIG REQUIRED)
+target_link_libraries(your_target PRIVATE lucenaBAL::lucenaBAL)
+```
 
 Since lucenaBAL is a header-only library, it is not necessary to link to it; simply `#include <lucenaBAL/lucenaBAL.hpp>` where you need feature tests once the headers are installed. Usage information is available in the [online docs](https://bitweeder.github.io/lucenaBAL/html/index.html), which are sourced from headers themselves (primarily in `<lucenaBAL/lbalFeatureSetup.hpp>` and its included fragments).
 
-If you link against the installed CMake target (`lucenaBAL::lucenaBAL`), the target platform is set for you, based on the `CMAKE_SYSTEM_NAME` that was in effect when lucenaBAL was configured. If you use the headers some other way, you must define exactly one of the following to `1` yourself, or `lbalDefinitionTests.hpp` will stop the build with an `#error`:
+If you link against the CMake target (`lucenaBAL::lucenaBAL`), the target platform is set for you, based on your own project’s `CMAKE_SYSTEM_NAME` (and, for an iOS-family Simulator, `CMAKE_OSX_SYSROOT`), so the same install or package works for any platform you build for. The target also selects C++26 (`/std:c++latest` with MSVC and clang-cl). If you use the headers some other way, put the directory containing `lucenaBAL/` on your include path, and define exactly one of the following to `1` yourself, or `lbalDefinitionTests.hpp` will stop the build with an `#error`:
 
 | Platform | Token |
 | :- | :- |
 | macOS | `LBAL_TARGET_OS_MACOS` |
-| iOS | `LBAL_TARGET_OS_IOS` |
-| tvOS | `LBAL_TARGET_OS_TVOS` |
-| watchOS | `LBAL_TARGET_OS_WATCHOS` |
+| iOS, tvOS, watchOS, visionOS | `LBAL_TARGET_OS_IOS` (and also `LBAL_TARGET_OS_IOS_SIM` for a Simulator) |
 | Windows | `LBAL_TARGET_OS_WINAPI` |
 | Linux, FreeBSD, NetBSD, OpenBSD | `LBAL_TARGET_OS_X11`* |
 
@@ -118,8 +124,11 @@ Line 4 can be replaced by `cd build && sudo make install` when installing to a s
 The default tests are:
 - `lbalTest.Validation`, which compiles every feature token and logs those that are unsupported, along with tests of the formatting and decorator macros
 - `lbalTokenCoverage`, which checks that every documented token has a test and, for language tokens, a guard against being defined outside the library
+- `lbalInstall.FindPackage`, which installs the library into a scratch directory, checks that nothing but lucenaBAL’s own files was installed, and builds a small client against it with `find_package`
 
 Linting is possible by changing line 4 to `cmake --build build --target format` to run `clang-format` against all source files under `include` and `tests`, which is handy if you’re not using `git` prehooks or some code editor facility to lint as you go. Relatedly, using `format-dry` instead of `format` will preview the changes instead of simply applying them.
+
+To make the distributable package yourself, configure with `-DBUILD_TESTING=OFF` (tests aren’t needed for it) and run `cpack` in the build directory; it writes `lucenaBAL-<version>.tar.xz` and `.zip` there.
 
 Docs can also be generated, if desired, by adding `-DLBAL_BUILD_DOCS=ON` to line 2 and building normally. This requires [Doxygen](https://www.doxygen.nl/), and the docs are left in `build/docs/doxygen/html`.
 

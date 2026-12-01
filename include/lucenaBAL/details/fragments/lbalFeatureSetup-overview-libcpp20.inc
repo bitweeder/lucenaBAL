@@ -447,7 +447,7 @@
   - `201806L` [LWG3256](https://wg21.link/LWG3256) Feature testing macro for
   `constexpr` algorithms
   - `201806L` [LWG3792](https://wg21.link/LWG3792)
-  __cpp_lib_constexpr_algorithms should also be defined in
+  `__cpp_lib_constexpr_algorithms` should also be defined in `<utility>`
   - `201806L` [P0879R0](https://wg21.link/P0879R0) Constexpr for swap and swap
   related functions
 

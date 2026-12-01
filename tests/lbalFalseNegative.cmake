@@ -84,6 +84,13 @@ get_directory_property (LBAL_FN_DIRECTORY_DEFINITIONS DIRECTORY ${PROJECT_SOURCE
 set (LBAL_FN_DEFINITIONS)
 
 foreach (LBAL_DEFINITION IN LISTS LBAL_FN_INTERFACE_DEFINITIONS LBAL_FN_DIRECTORY_DEFINITIONS)
+	#	The platform definitions are build-tree only (`lbalTargetPlatform.cmake`),
+	#	so they come wrapped in `$<BUILD_INTERFACE:…>`, which `try_compile`
+	#	wouldn’t evaluate; this is the build tree, so unwrap them.
+	if (LBAL_DEFINITION MATCHES "^\\$<BUILD_INTERFACE:(.*)>$")
+		set (LBAL_DEFINITION "${CMAKE_MATCH_1}")
+	endif ()
+
 	#	Only what can change a token matters; the packaging strings don’t.
 	if (LBAL_DEFINITION MATCHES "^LBAL_(TARGET|CONFIG)_")
 		list (APPEND LBAL_FN_DEFINITIONS "-D${LBAL_DEFINITION}")

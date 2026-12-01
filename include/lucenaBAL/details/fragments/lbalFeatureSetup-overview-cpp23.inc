@@ -207,8 +207,10 @@
 /**
   @def LBAL_CPP23_NAMED_CHARACTER_ESCAPES
   @brief Add named universal character escapes
-  @details SD-6 equivalent: `__cpp_named_character_escapes >= 202207L`.
-  This token will have a value of `0` if the proposal described here is not
+  @details SD-6 equivalent: `__cpp_named_character_escapes >= 202207L`. Note
+  that `__cpp_named_character_escapes` has multiple values associated with it
+  from a number of different proposals, so this token will have the value of
+  the latest supported proposal, or `0` if the proposal described here is not
   supported.
   - `202207L` [P2071R2](https://wg21.link/P2071R2) Named universal character
   escapes

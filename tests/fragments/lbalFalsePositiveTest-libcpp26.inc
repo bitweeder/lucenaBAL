@@ -305,13 +305,36 @@ LBAL_FP_TEST(LIBCPP26, ALGORITHM_DEFAULT_VALUE_TYPE) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE);
 #if LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE
   //	The value parameter defaults to the value type, so a braced list works
-  //	(P2248R8); P3217R0, which this token reports, extends that to
-  //	`ranges::find_last`.
+  //	(P2248R8). `ranges::find_last` and `uninitialized_fill` are the
+  //	adjoints’, so they’re left to that token.
   std::vector<std::pair<int, int>> v{{1, 2}, {3, 4}};
 
   EXPECT_EQ(std::find(v.begin(), v.end(), {3, 4}) - v.begin(), 1);
   EXPECT_EQ(std::ranges::count(v, {1, 2}), 1);
+  EXPECT_EQ((std::ranges::find(v, {3, 4}) - v.begin()), 1);
+#endif
+}
+
+LBAL_FP_TEST(LIBCPP26, ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS);
+#if LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS
+  //	`ranges::find_last` (P3217R0) and the `uninitialized_fill` family
+  //	(P3787R2) take a braced value too. libstdc++ 15 has only the first.
+  //	Checked against libstdc++ 16.
+  std::vector<std::pair<int, int>> v{{1, 2}, {3, 4}};
+
   EXPECT_EQ(std::ranges::find_last(v, {3, 4}).begin() - v.begin(), 1);
+
+  std::allocator<std::pair<int, int>> a;
+  std::pair<int, int>* p = a.allocate(2);
+
+  std::uninitialized_fill(p, p + 2, {5, 6});
+  EXPECT_EQ(p[1].second, 6);
+  std::destroy(p, p + 2);
+  std::ranges::uninitialized_fill(p, p + 2, {7, 8});
+  EXPECT_EQ(p[0].first, 7);
+  std::destroy(p, p + 2);
+  a.deallocate(p, 2);
 #endif
 }
 

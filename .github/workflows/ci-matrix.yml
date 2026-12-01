@@ -9,8 +9,12 @@
 #
 # The build-and-test matrix, as a reusable workflow: every platform builds the
 # library and its tests, runs both feature-detection suites, and builds the
-# compile-only false-positive probes. `main.yml` (for `main` and `v*` tags)
-# and `develop.yml` (for `develop*` branches) call it; change the matrix here.
+# compile-only false-positive probes. Each entry’s `lbalInstall.FindPackage`
+# test also installs the library and builds a `find_package` client against it
+# on that platform. The distributable package itself is platform independent
+# and is made once, by `main.yml`’s `package` job, not here. `main.yml` (for
+# `main` and `v*` tags) and `develop.yml` (for `develop*` branches) call it;
+# change the matrix here.
 #
 # Based on examples presented by Cristian Adam at <https://cristianadam.eu/20191222/using-github-actions-with-c-plus-plus-and-cmake/>.
 # Uses CMake as a multiplatform scripting language to simplify management.
@@ -28,12 +32,6 @@ on:
         description: "Standard modes for both test suites"
         type: string
         default: ""
-      upload_archives:
-        # Install, pack and upload each entry’s archive, for `main.yml`’s
-        # release job. Failing tests’ logs are uploaded either way.
-        description: "Upload each entry’s install archive"
-        type: boolean
-        default: false
 
 jobs:
   build:
@@ -53,11 +51,11 @@ jobs:
         # the `Select Toolchain` step picks the newest released tools on it,
         # so tool versions float with the images; each job logs what it chose.
         - name: "macOS/Xcode/libc++"
-          artifact: "macOS-AppleClang-libcpp.tar.xz"
+          log_name: "macOS-AppleClang-libcpp"
           os: macos-26
           build_type: "Release"
         - name: "Ubuntu-LTS/gcc/libstdc++"
-          artifact: "linux64-gcc-libstdcpp.tar.xz"
+          log_name: "linux64-gcc-libstdcpp"
           os: ubuntu-26.04
           build_type: "Release"
         # Windows builds use Ninja inside the Visual Studio environment rather
@@ -65,7 +63,7 @@ jobs:
         # thousand configure-time compiles, and each one under MSBuild is a
         # separate project build that costs seconds.
         - name: "Windows-Server/MSVS/Microsoft"
-          artifact: "win64-msvc-microsoft.tar.xz"
+          log_name: "win64-msvc-microsoft"
           os: windows-2025-vs2026
           build_type: "Release"
           generator: "Ninja"
@@ -75,7 +73,7 @@ jobs:
           environment_script: "VC/Auxiliary/Build/vcvars64.bat"
         # clang-cl with the MSVC STL, from Visual Studio’s LLVM component.
         - name: "Windows-Server/clang-cl/Microsoft"
-          artifact: "win64-clangcl-microsoft.tar.xz"
+          log_name: "win64-clangcl-microsoft"
           os: windows-2025-vs2026
           build_type: "Release"
           generator: "Ninja"
@@ -350,9 +348,9 @@ jobs:
       if: failure() && steps.test.outcome == 'failure'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
-        # Keyed by the entry’s archive name, as matrix names contain `/`,
-        # which artifact names can’t, and two entries can share a runner.
-        name: test-log-${{ matrix.config.artifact }}
+        # Keyed by `log_name`, as matrix names contain `/`, which artifact
+        # names can’t, and two entries can share a runner.
+        name: test-log-${{ matrix.config.log_name }}
         path: build/Testing/Temporary/LastTest*.log
 
 
@@ -401,24 +399,5 @@ jobs:
         if (NOT result EQUAL 0)
           message(FATAL_ERROR "False-positive probes failed to compile: ${result}")
         endif()
-
-
-    - name: Install Strip
-      if: ${{ inputs.upload_archives }}
-      run: cmake --install build --prefix instdir --strip
-
-
-    - name: Pack
-      if: ${{ inputs.upload_archives }}
-      working-directory: instdir
-      run: cmake -E tar cJfv ../${{ matrix.config.artifact }} .
-
-
-    - name: Upload
-      if: ${{ inputs.upload_archives }}
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-      with:
-        path: ./${{ matrix.config.artifact }}
-        name: ${{ matrix.config.artifact }}
 
 ...

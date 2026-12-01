@@ -487,26 +487,23 @@
     #endif
   #endif
 
-  //	SEEME libstdc++ ships these in C++26 without defining their SD-6
-  //	macros: `<stdbit.h>` and `<stdckdint.h>` (P3370R1), listed in the GCC 15
-  //	release notes, and `ranges::find_last` with a braced value (P3217R0),
-  //	while `__cpp_lib_algorithm_default_value_type` stays at P2248R8’s
-  //	`202403L`. The headers are also in Ubuntu’s libstdc++ 14 (dated
+  //	SEEME libstdc++ ships `<stdbit.h>` and `<stdckdint.h>` (P3370R1) in
+  //	C++26 without defining their SD-6 macros; they’re listed in the GCC 15
+  //	release notes. The headers are also in Ubuntu’s libstdc++ 14 (dated
   //	2026-03-16), though no GCC 14 release note mentions them, so they’re set
-  //	from 14 wherever `__has_include` finds them; P3217R0 is checked against
-  //	15 (14 fails its probe).
+  //	from 14 wherever `__has_include` finds them.
+  //
+  //	libstdc++ 15 also has `ranges::find_last` with a braced value (P3217R0)
+  //	while reporting `__cpp_lib_algorithm_default_value_type` as P2248R8’s
+  //	`202403L`, but not the `uninitialized_fill` default (P3787R2), which
+  //	shares `LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS` with it; 16
+  //	has both and reports `202603L`. So no fixup is needed there.
   #if (LBAL_GCC_VERSION >= 140000) && (LBAL_cpp_version > LBAL_CPP23_VERSION)
     #if !defined(LBAL_LIBCPP26_STDBIT_H) && __has_include(<stdbit.h>)
       #define LBAL_LIBCPP26_STDBIT_H 202603L
     #endif
     #if !defined(LBAL_LIBCPP26_STDCKDINT_H) && __has_include(<stdckdint.h>)
       #define LBAL_LIBCPP26_STDCKDINT_H 202603L
-    #endif
-  #endif
-
-  #if (LBAL_GCC_VERSION >= 150000) && (LBAL_cpp_version > LBAL_CPP23_VERSION)
-    #if !defined(LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE)
-      #define LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE 202603L
     #endif
   #endif
 
