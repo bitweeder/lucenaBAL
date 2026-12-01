@@ -29,11 +29,6 @@
   #define LBAL_CPP2D_CONSTEVAL_ONLY __cpp_consteval
 #endif
 
-#if !defined(LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED)                             \
-    && (__cpp_contracts >= 202611L)
-  #define LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED __cpp_contracts
-#endif
-
 #if !defined(LBAL_CPP2D_CONTRACTS_VIRTUAL) && (__cpp_contracts >= 202612L)
   #define LBAL_CPP2D_CONTRACTS_VIRTUAL __cpp_contracts
 #endif

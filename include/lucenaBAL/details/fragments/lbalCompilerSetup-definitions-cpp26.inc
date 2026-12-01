@@ -36,6 +36,11 @@
   #define LBAL_CPP26_CONTRACTS __cpp_contracts
 #endif
 
+#if !defined(LBAL_CPP26_CONTRACTS_ALWAYS_ENFORCED)                             \
+    && (__cpp_contracts >= 202611L)
+  #define LBAL_CPP26_CONTRACTS_ALWAYS_ENFORCED __cpp_contracts
+#endif
+
 #if !defined(LBAL_CPP26_DELETED_FUNCTION) && (__cpp_deleted_function >= 202403L)
   #define LBAL_CPP26_DELETED_FUNCTION __cpp_deleted_function
 #endif

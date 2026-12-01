@@ -712,6 +712,24 @@
 #endif
 
 /**
+  @def LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+  @brief Early adoption of an always-enforced label
+  @details
+
+  SD-6 equivalent: `__cpp_lib_contracts >= 202611L`. Note that
+  `__cpp_lib_contracts` has multiple values associated with it from a number of
+  different proposals, so this token will have the value of the latest supported
+  proposal, or `0` if the proposal described here is not supported.
+  - `202611L` [P4451R2](https://wg21.link/P4451R2) **PDF** Early Adoption of an
+  Always-Enforced Label
+
+  @sa `<contracts>` `freestanding`
+*/
+#ifndef LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+  #define LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED 0
+#endif
+
+/**
   @def LBAL_LIBCPP26_COPYABLE_FUNCTION
   @brief copyable_function
   @details SD-6 equivalent: `__cpp_lib_copyable_function >= 202306L`. This token
@@ -834,6 +852,17 @@
 */
 #ifndef LBAL_LIBCPP26_EXCEPTION_PTR_CAST_CONSTEXPR
   #define LBAL_LIBCPP26_EXCEPTION_PTR_CAST_CONSTEXPR 0
+#endif
+
+/**
+  @def LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION
+  @brief Memory allocation with senders/receivers (response to IE-133)
+  @details SD-6 doesn’t yet list [P4453R1](https://wg21.link/P4453R1), adopted
+  for C++26 with the value `202611L`, under a feature-test macro, so this token
+  isn’t derived from one.
+*/
+#ifndef LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION
+  #define LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION 0
 #endif
 
 /**
@@ -2949,6 +2978,22 @@
 */
 #ifndef LBAL_LIBCPP26_STRING_VIEW_CONCAT
   #define LBAL_LIBCPP26_STRING_VIEW_CONCAT 0
+#endif
+
+/**
+  @def LBAL_LIBCPP26_STRUCTURAL_TYPES
+  @brief Pragmatic approach to standard structural types
+  @details
+
+  SD-6 equivalent: `__cpp_lib_structural_types >= 202611L`. This token will have
+  a value of `0` if the proposal described here is not supported.
+  - `202611L` [P3861R1](https://wg21.link/P3861R1) **PDF** Pragmatic approach to
+  standard structural types
+
+  @sa `<optional>` `<span>` `<string_view>` `<tuple>` `<variant>`
+*/
+#ifndef LBAL_LIBCPP26_STRUCTURAL_TYPES
+  #define LBAL_LIBCPP26_STRUCTURAL_TYPES 0
 #endif
 
 /**

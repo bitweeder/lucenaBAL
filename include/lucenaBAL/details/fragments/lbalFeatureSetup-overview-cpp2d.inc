@@ -96,22 +96,6 @@
 #endif
 
 /**
-  @def LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED
-  @brief Early adoption of an always-enforced label
-  @details
-
-  SD-6 equivalent: `__cpp_contracts >= 202611L`. Note that `__cpp_contracts` has
-  multiple values associated with it from a number of different proposals, so
-  this token will have the value of the latest supported proposal, or `0` if the
-  proposal described here is not supported.
-  - `202611L` [P4451R2](https://wg21.link/P4451R2) **PDF** Early Adoption of an
-  Always-Enforced Label
-*/
-#ifndef LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED
-  #define LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED 0
-#endif
-
-/**
   @def LBAL_CPP2D_CONTRACTS_VIRTUAL
   @brief Contracts for C++: Virtual functions
   @details

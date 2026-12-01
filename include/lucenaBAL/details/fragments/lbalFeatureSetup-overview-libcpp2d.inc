@@ -110,24 +110,6 @@
 #endif
 
 /**
-  @def LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
-  @brief Early adoption of an always-enforced label
-  @details
-
-  SD-6 equivalent: `__cpp_lib_contracts >= 202611L`. Note that
-  `__cpp_lib_contracts` has multiple values associated with it from a number of
-  different proposals, so this token will have the value of the latest supported
-  proposal, or `0` if the proposal described here is not supported.
-  - `202611L` [P4451R2](https://wg21.link/P4451R2) **PDF** Early Adoption of an
-  Always-Enforced Label
-
-  @sa `<contracts>` `freestanding`
-*/
-#ifndef LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
-  #define LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED 0
-#endif
-
-/**
   @def LBAL_LIBCPP2D_DESTROY_AT
   @brief `std::(ranges::)destroy_at` destroys array elements in decreasing index
   order
@@ -362,22 +344,6 @@
 */
 #ifndef LBAL_LIBCPP2D_SIMD_IOTA
   #define LBAL_LIBCPP2D_SIMD_IOTA 0
-#endif
-
-/**
-  @def LBAL_LIBCPP2D_STRUCTURAL_TYPES
-  @brief Pragmatic approach to standard structural types
-  @details
-
-  SD-6 equivalent: `__cpp_lib_structural_types >= 202611L`. This token will have
-  a value of `0` if the proposal described here is not supported.
-  - `202611L` [P3861R1](https://wg21.link/P3861R1) **PDF** Pragmatic approach to
-  standard structural types
-
-  @sa `<optional>` `<span>` `<string_view>` `<tuple>` `<variant>`
-*/
-#ifndef LBAL_LIBCPP2D_STRUCTURAL_TYPES
-  #define LBAL_LIBCPP2D_STRUCTURAL_TYPES 0
 #endif
 
 /**

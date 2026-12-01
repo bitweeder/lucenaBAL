@@ -48,10 +48,6 @@
   #include <utility>
 #endif
 
-#if LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
-  #include <contracts>
-#endif
-
 #if LBAL_LIBCPP2D_EXPECTED_UEXPECTED
   #include <expected>
 #endif
@@ -147,20 +143,6 @@ LBAL_FP_TEST(LIBCPP2D, CONSTANT_WRAPPER_REVERT_STRING) {
   //	LBAL_FP_SMOKE: P4206R0 removes string support, and the rest of
   //	`constant_wrapper` is unaffected, so this can’t detect a false negative.
   EXPECT_EQ(std::cw<3>.value, 3);
-#endif
-}
-
-LBAL_FP_TEST(LIBCPP2D, CONTRACTS_ALWAYS_ENFORCED) {
-  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED);
-#if LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
-  //	SEEME
-  //	P4451R2 wasn’t available when this was written, so this only checks
-  //	the C++26 `<contracts>` types the always-enforced label builds on.
-  //	LBAL_FP_SMOKE: it also passes with only P2900R14, so it can’t detect a
-  //	false negative.
-  EXPECT_NE(
-      std::contracts::assertion_kind::pre, std::contracts::assertion_kind::post
-  );
 #endif
 }
 

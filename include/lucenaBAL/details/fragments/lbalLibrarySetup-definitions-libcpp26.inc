@@ -280,6 +280,12 @@
   #endif
 #endif  //  LBAL_LIBCPP26_CONTRACTS
 
+#if !defined(LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED)
+  #if __cpp_lib_contracts >= 202611L
+    #define LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED __cpp_lib_contracts
+  #endif
+#endif  //  LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+
 #if !defined(LBAL_LIBCPP26_COPYABLE_FUNCTION)
   #if __cpp_lib_copyable_function >= 202306L
     #define LBAL_LIBCPP26_COPYABLE_FUNCTION __cpp_lib_copyable_function
@@ -1171,6 +1177,12 @@
     #define LBAL_LIBCPP26_STRING_VIEW_CONCAT __cpp_lib_string_view
   #endif
 #endif  //  LBAL_LIBCPP26_STRING_VIEW_CONCAT
+
+#if !defined(LBAL_LIBCPP26_STRUCTURAL_TYPES)
+  #if __cpp_lib_structural_types >= 202611L
+    #define LBAL_LIBCPP26_STRUCTURAL_TYPES __cpp_lib_structural_types
+  #endif
+#endif  //  LBAL_LIBCPP26_STRUCTURAL_TYPES
 
 #if !defined(LBAL_LIBCPP26_SUBMDSPAN)
   #if __cpp_lib_submdspan >= 202306L

@@ -8,7 +8,7 @@
   This file is distributed under the University of Illinois Open Source
   License. See LICENSE.md for details.
 
-  Hard false-positive probe for `LBAL_LIBCPP2D_STRUCTURAL_TYPES`, from
+  Hard false-positive probe for `LBAL_LIBCPP26_STRUCTURAL_TYPES`, from
   P3861R1. It only needs to compile; see `lbalFalsePositiveTest.cpp`.
 
   P3861R0 makes `basic_string_view`, `span` and `tuple` structural; R1’s
@@ -23,7 +23,7 @@
 //	lbal
 #include <lucenaBAL/lucenaBAL.hpp>
 
-#if LBAL_LIBCPP2D_STRUCTURAL_TYPES
+#if LBAL_LIBCPP26_STRUCTURAL_TYPES
   //	std
   #include <cstddef>
   #include <span>

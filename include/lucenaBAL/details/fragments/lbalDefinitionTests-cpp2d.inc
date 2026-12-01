@@ -14,7 +14,6 @@
     || defined(LBAL_CPP2D_BREAK_LABEL)                                         \
     || defined(LBAL_CPP2D_CONCEPTS_CONDITIONAL_NOEXCEPT)                       \
     || defined(LBAL_CPP2D_CONSTEVAL_ONLY)                                      \
-    || defined(LBAL_CPP2D_CONTRACTS_ALWAYS_ENFORCED)                           \
     || defined(LBAL_CPP2D_CONTRACTS_VIRTUAL)                                   \
     || defined(LBAL_CPP2D_DESIGNATED_INITIALIZERS_BASE_CLASSES)                \
     || defined(LBAL_CPP2D_IMPL_COROUTINE_RETURN)                               \

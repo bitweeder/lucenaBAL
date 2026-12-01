@@ -499,6 +499,17 @@ LBAL_CPP_WARNING(
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_CONTRACTS
 
+#if LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+  #if LBAL_HAS_HEADER_CONTRACTS != 1
+    #undef LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+    #define LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED: <contracts> "
+    "not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+
 #if LBAL_LIBCPP26_COPYABLE_FUNCTION
   #if LBAL_HAS_HEADER_FUNCTIONAL != 1
     #undef LBAL_LIBCPP26_COPYABLE_FUNCTION
@@ -1974,6 +1985,21 @@ LBAL_CPP_WARNING(
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_STRING_VIEW_CONCAT
+
+#if LBAL_LIBCPP26_STRUCTURAL_TYPES
+  #if LBAL_HAS_HEADER_OPTIONAL != 1                                            \
+      || LBAL_HAS_HEADER_SPAN != 1                                             \
+      || LBAL_HAS_HEADER_STRING_VIEW != 1                                      \
+      || LBAL_HAS_HEADER_TUPLE != 1                                            \
+      || LBAL_HAS_HEADER_VARIANT != 1
+    #undef LBAL_LIBCPP26_STRUCTURAL_TYPES
+    #define LBAL_LIBCPP26_STRUCTURAL_TYPES 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP26_STRUCTURAL_TYPES: at least one of "
+    "{<optional>, <span>, <string_view>, <tuple>, <variant>} not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP26_STRUCTURAL_TYPES
 
 #if LBAL_LIBCPP26_SUBMDSPAN
   #if LBAL_HAS_HEADER_MDSPAN != 1

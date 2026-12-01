@@ -112,7 +112,8 @@
     || LBAL_LIBCPP26_SENDERS_OPTIONAL                                          \
     || LBAL_LIBCPP26_TASK                                                      \
     || LBAL_LIBCPP26_PARALLEL_ALGORITHM_RANGE                                  \
-    || LBAL_LIBCPP26_FREESTANDING_EXECUTION
+    || LBAL_LIBCPP26_FREESTANDING_EXECUTION                                    \
+    || LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION
   #include <execution>
 #endif
 
@@ -194,6 +195,7 @@
 #endif
 
 #if LBAL_LIBCPP26_CONTRACTS                                                    \
+    || LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED                                 \
     || LBAL_LIBCPP26_REPLACEABLE_CONTRACT_VIOLATION_HANDLER
   #include <contracts>
 #endif
@@ -574,6 +576,19 @@ LBAL_FP_TEST(LIBCPP26, CONTRACTS) {
 #endif
 }
 
+LBAL_FP_TEST(LIBCPP26, CONTRACTS_ALWAYS_ENFORCED) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED);
+#if LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+  //	SEEME
+  //	The label from P4451R2, an object of unspecified type; the language
+  //	side is `LBAL_CPP26_CONTRACTS_ALWAYS_ENFORCED`’s compile-only probe.
+  using Label = decltype(std::contracts::controls::enforced);
+
+  EXPECT_TRUE(std::is_const_v<Label>);
+  EXPECT_TRUE(std::is_object_v<Label>);
+#endif
+}
+
 LBAL_FP_TEST(LIBCPP26, COPYABLE_FUNCTION) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_COPYABLE_FUNCTION);
 #if LBAL_LIBCPP26_COPYABLE_FUNCTION
@@ -652,6 +667,23 @@ LBAL_FP_TEST(LIBCPP26, EXCEPTION_PTR_CAST_BETTER_RETURN_TYPES) {
   EXPECT_TRUE(
       static_cast<bool>(std::exception_ptr_cast<std::runtime_error>(p))
   );
+#endif
+}
+
+LBAL_FP_TEST(LIBCPP26, EXECUTION_MEMORY_ALLOCATION) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION);
+#if LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION
+  //	SEEME
+  //	`get_scheduler_allocator` (P4453R1) falls back to `get_allocator`, and
+  //	is a forwarding query. Written from the paper; unverified.
+  namespace ex = std::execution;
+  auto env = ex::prop(ex::get_allocator, std::allocator<int>{});
+
+  EXPECT_TRUE((std::is_same_v<
+      decltype(ex::get_scheduler_allocator(env)),
+      std::allocator<int>
+  >));
+  EXPECT_TRUE(ex::forwarding_query(ex::get_scheduler_allocator));
 #endif
 }
 

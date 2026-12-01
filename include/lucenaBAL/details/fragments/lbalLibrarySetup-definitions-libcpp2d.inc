@@ -41,12 +41,6 @@
   #endif
 #endif  //  LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING
 
-#if !defined(LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED)
-  #if __cpp_lib_contracts >= 202611L
-    #define LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED __cpp_lib_contracts
-  #endif
-#endif  //  LBAL_LIBCPP2D_CONTRACTS_ALWAYS_ENFORCED
-
 #if !defined(LBAL_LIBCPP2D_DESTROY_AT)
   #if __cpp_lib_destroy_at >= 202611L
     #define LBAL_LIBCPP2D_DESTROY_AT __cpp_lib_destroy_at
@@ -131,12 +125,6 @@
     #define LBAL_LIBCPP2D_SIMD_IOTA __cpp_lib_simd
   #endif
 #endif  //  LBAL_LIBCPP2D_SIMD_IOTA
-
-#if !defined(LBAL_LIBCPP2D_STRUCTURAL_TYPES)
-  #if __cpp_lib_structural_types >= 202611L
-    #define LBAL_LIBCPP2D_STRUCTURAL_TYPES __cpp_lib_structural_types
-  #endif
-#endif  //  LBAL_LIBCPP2D_STRUCTURAL_TYPES
 
 #if !defined(LBAL_LIBCPP2D_THREAD_ATTRIBUTES)
   #if __cpp_lib_thread_attributes >= 202606L
