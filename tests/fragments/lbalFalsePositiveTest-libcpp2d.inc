@@ -27,11 +27,21 @@
 #include <type_traits>
 #include <vector>
 
+#if LBAL_LIBCPP2D_ANY_VIEW || LBAL_LIBCPP2D_RANGES_SLICE
+  #include <ranges>
+#endif
+
 #if LBAL_LIBCPP2D_BITOPS_BETTER_SHIFTING                                       \
     || LBAL_LIBCPP2D_BITOPS_PERMUTATIONS                                       \
+    || LBAL_LIBCPP2D_CLMUL                                                     \
     || LBAL_LIBCPP2D_SIMD_BITOPS                                               \
-    || LBAL_LIBCPP2D_SIMD_BITOPS_BETTER_SHIFTING
+    || LBAL_LIBCPP2D_SIMD_BITOPS_BETTER_SHIFTING                               \
+    || LBAL_LIBCPP2D_SIMD_CLMUL
   #include <bit>
+#endif
+
+#if LBAL_LIBCPP2D_CLMUL
+  #include <numeric>
 #endif
 
 #if LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING
@@ -42,7 +52,13 @@
   #include <expected>
 #endif
 
-#if LBAL_LIBCPP2D_HAZARD_POINTER_BATCHES
+#if LBAL_LIBCPP2D_FORMAT_ERROR_CODE
+  #include <format>
+  #include <system_error>
+#endif
+
+#if LBAL_LIBCPP2D_HAZARD_POINTER_BATCHES                                       \
+    || LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION
   #include <hazard_pointer>
 #endif
 
@@ -51,12 +67,17 @@
   #include <mdspan>
 #endif
 
+#if LBAL_LIBCPP2D_OPTIONAL_GET
+  #include <optional>
+#endif
+
 #if LBAL_LIBCPP2D_POINTER_TAG_PAIR
   #include <memory>
 #endif
 
 #if LBAL_LIBCPP2D_SIMD_BITOPS                                                  \
     || LBAL_LIBCPP2D_SIMD_BITOPS_BETTER_SHIFTING                               \
+    || LBAL_LIBCPP2D_SIMD_CLMUL                                                \
     || LBAL_LIBCPP2D_SIMD_IOTA
   #include <simd>
 #endif
@@ -70,6 +91,22 @@
   #include <ranges>
   #include <stdexcept>
 #endif
+
+LBAL_FP_TEST(LIBCPP2D, ANY_VIEW) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_ANY_VIEW);
+#if LBAL_LIBCPP2D_ANY_VIEW
+  //	A type-erased view (P3411R7). Only the element type is given, since the
+  //	other template parameters changed between revisions; the names are
+  //	from P3411R6 and unverified.
+  std::vector<int> v{1, 2, 3};
+  std::ranges::any_view<int> view(std::views::all(v));
+  int sum = 0;
+
+  for (int x : view)
+    sum += x;
+  EXPECT_EQ(sum, 6);
+#endif
+}
 
 LBAL_FP_TEST(LIBCPP2D, BITOPS_BETTER_SHIFTING) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP2D_BITOPS_BETTER_SHIFTING);
@@ -90,12 +127,72 @@ LBAL_FP_TEST(LIBCPP2D, BITOPS_PERMUTATIONS) {
 #endif
 }
 
+LBAL_FP_TEST(LIBCPP2D, CLMUL) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_CLMUL);
+#if LBAL_LIBCPP2D_CLMUL
+  //	Carry-less product (P3642R8): XOR replaces addition, so 3 * 3 is 5.
+  //	The name is from P3642R7 and unverified.
+  EXPECT_EQ(std::clmul(3u, 3u), 5u);
+  EXPECT_EQ(std::clmul(0b1011u, 0b110u), 0b11'1010u);
+#endif
+}
+
 LBAL_FP_TEST(LIBCPP2D, CONSTANT_WRAPPER_REVERT_STRING) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING);
 #if LBAL_LIBCPP2D_CONSTANT_WRAPPER_REVERT_STRING
   //	LBAL_FP_SMOKE: P4206R0 removes string support, and the rest of
   //	`constant_wrapper` is unaffected, so this can’t detect a false negative.
   EXPECT_EQ(std::cw<3>.value, 3);
+#endif
+}
+
+#if LBAL_LIBCPP2D_DESTROY_AT
+namespace lbal_fp_libcpp2d {
+
+struct Recorder {
+  static inline int order[3] = {};
+  static inline int count = 0;
+
+  int id;
+
+  explicit Recorder(int i)
+    : id(i) { }
+
+  ~Recorder() { order[count++] = id; }
+};
+
+union RecorderArray {
+  Recorder items[3];
+
+  RecorderArray() { }
+
+  ~RecorderArray() { }
+};
+
+}  // namespace lbal_fp_libcpp2d
+#endif
+
+LBAL_FP_TEST(LIBCPP2D, DESTROY_AT) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_DESTROY_AT);
+#if LBAL_LIBCPP2D_DESTROY_AT
+  //	`destroy_at` on an array destroys its elements last to first
+  //	(LWG3889); before, the order was first to last.
+  using lbal_fp_libcpp2d::Recorder;
+  lbal_fp_libcpp2d::RecorderArray storage;
+
+  for (int i = 0; i < 3; ++i)
+    std::construct_at(&storage.items[i], i);
+  Recorder::count = 0;
+  std::destroy_at(&storage.items);
+  EXPECT_EQ(Recorder::order[0], 2);
+  EXPECT_EQ(Recorder::order[2], 0);
+
+  for (int i = 0; i < 3; ++i)
+    std::construct_at(&storage.items[i], i);
+  Recorder::count = 0;
+  std::ranges::destroy_at(&storage.items);
+  EXPECT_EQ(Recorder::order[0], 2);
+  EXPECT_EQ(Recorder::order[2], 0);
 #endif
 }
 
@@ -111,6 +208,17 @@ LBAL_FP_TEST(LIBCPP2D, EXPECTED_UEXPECTED) {
 #endif
 }
 
+LBAL_FP_TEST(LIBCPP2D, FORMAT_ERROR_CODE) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_FORMAT_ERROR_CODE);
+#if LBAL_LIBCPP2D_FORMAT_ERROR_CODE
+  //	An `error_code` formats as its category’s name and its value
+  //	(P3395R6).
+  std::error_code ec(2, std::generic_category());
+
+  EXPECT_EQ(std::format("{}", ec), "generic:2");
+#endif
+}
+
 LBAL_FP_TEST(LIBCPP2D, HAZARD_POINTER_BATCHES) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP2D_HAZARD_POINTER_BATCHES);
 #if LBAL_LIBCPP2D_HAZARD_POINTER_BATCHES
@@ -119,6 +227,36 @@ LBAL_FP_TEST(LIBCPP2D, HAZARD_POINTER_BATCHES) {
   auto batch = std::make_hazard_pointer_batch<2>();
 
   EXPECT_EQ(batch.size(), 2u);
+#endif
+}
+
+#if LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION
+namespace lbal_fp_libcpp2d {
+
+struct Retired : std::hazard_pointer_obj_base<Retired> {
+  static inline int destroyed = 0;
+
+  ~Retired() { ++destroyed; }
+};
+
+}  // namespace lbal_fp_libcpp2d
+#endif
+
+LBAL_FP_TEST(LIBCPP2D, HAZARD_POINTER_SYNCHRONOUS_RECLAMATION) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION);
+#if LBAL_LIBCPP2D_HAZARD_POINTER_SYNCHRONOUS_RECLAMATION
+  //	An object retired to a cohort is reclaimed by the time the cohort is
+  //	destroyed (P3427R9).
+  using lbal_fp_libcpp2d::Retired;
+
+  Retired::destroyed = 0;
+  {
+    std::hazard_pointer_cohort cohort;
+
+    (new Retired)->retire_to_cohort(cohort);
+  }
+  EXPECT_EQ(Retired::destroyed, 1);
+  std::hazard_pointer_try_reclamation();
 #endif
 }
 
@@ -147,6 +285,20 @@ LBAL_FP_TEST(LIBCPP2D, MDSPAN_COPY) {
 #endif
 }
 
+LBAL_FP_TEST(LIBCPP2D, OPTIONAL_GET) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_OPTIONAL_GET);
+#if LBAL_LIBCPP2D_OPTIONAL_GET
+  //	A pointer to the contained value, or null (P4189R0). The paper’s
+  //	title says `get()`, but R0’s wording names it `get_ptr`; unverified.
+  std::optional<int> value(3);
+  std::optional<int> empty;
+
+  ASSERT_NE(value.get_ptr(), nullptr);
+  EXPECT_EQ(*value.get_ptr(), 3);
+  EXPECT_EQ(empty.get_ptr(), nullptr);
+#endif
+}
+
 LBAL_FP_TEST(LIBCPP2D, POINTER_TAG_PAIR) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP2D_POINTER_TAG_PAIR);
 #if LBAL_LIBCPP2D_POINTER_TAG_PAIR
@@ -155,6 +307,20 @@ LBAL_FP_TEST(LIBCPP2D, POINTER_TAG_PAIR) {
 
   EXPECT_EQ(p.pointer(), &x);
   EXPECT_EQ(p.tag(), 3u);
+#endif
+}
+
+LBAL_FP_TEST(LIBCPP2D, RANGES_SLICE) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_RANGES_SLICE);
+#if LBAL_LIBCPP2D_RANGES_SLICE
+  //	`views::slice` takes begin and end indices, clamped to the range
+  //	(P3216R6); from P3216R5 and unverified.
+  std::vector<int> v{1, 2, 3, 4, 5};
+  std::vector<int> middle;
+
+  for (int x : v | std::views::slice(1, 3))
+    middle.push_back(x);
+  EXPECT_EQ(middle, (std::vector<int>{2, 3}));
 #endif
 }
 
@@ -174,6 +340,17 @@ LBAL_FP_TEST(LIBCPP2D, SIMD_BITOPS_BETTER_SHIFTING) {
   std::simd::vec<unsigned, 4> v(1u);
 
   EXPECT_EQ(std::shl(v, 40)[0], 0u);
+#endif
+}
+
+LBAL_FP_TEST(LIBCPP2D, SIMD_CLMUL) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP2D_SIMD_CLMUL);
+#if LBAL_LIBCPP2D_SIMD_CLMUL
+  //	The `std::simd` overload of `clmul` (P3642R8); from P3642R7 and
+  //	unverified.
+  std::simd::vec<unsigned, 4> v(3u);
+
+  EXPECT_EQ(std::clmul(v, v)[0], 5u);
 #endif
 }
 

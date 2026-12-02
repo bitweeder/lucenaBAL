@@ -1691,9 +1691,9 @@
   such instantiations occur in some other library which links to this
   one. Note that if a function template is already decorated with
   `LBAL_VIS_INLINE_FUNC` or `LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC`, this
-  decorator should not be applied. Similarly, explicit instantiations
-  should be decorated normally with either `LBAL_VIS_INLINE_FUNC` or
-  `LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC`, as appropriate.
+  decorator should not be applied. Explicit instantiations can’t use either
+  of those, since they include `inline`, which an explicit instantiation
+  can’t have; decorate them with `LBAL_VIS_HIDDEN` instead.
 */
 #ifndef LBAL_VIS_MEMBER_FUNCTION_TEMPLATE
   #define LBAL_VIS_MEMBER_FUNCTION_TEMPLATE
@@ -1736,6 +1736,14 @@
   header. This decorator can be used with all inline functions, except inline
   member functions of extern templates.
 
+  The decorator includes `inline` itself, or the platform’s equivalent
+  (`__forceinline` with MSVC and clang-cl), so don’t also write `inline` in the
+  same declaration: gcc rejects the duplicate, and other compilers warn. A
+  separate declaration of the same function may still say `inline`, and
+  functions that are implicitly inline (defined in their class, or
+  `constexpr`) can take the decorator as usual. Explicit instantiations can’t
+  be `inline`; use `LBAL_VIS_HIDDEN` for those.
+
   @remarks (SEEME - bitweeder) “inline” in this context means, literally,
   “defined in the header”, and not necessarily just “functions explicitly
   declared `inline`”. libc++ names their equivalent macro
@@ -1753,7 +1761,7 @@
   @ref shared_library_api.hpp
 */
 #ifndef LBAL_VIS_INLINE_FUNC
-  #define LBAL_VIS_INLINE_FUNC
+  #define LBAL_VIS_INLINE_FUNC inline
 #endif
 
 /**
@@ -1762,7 +1770,9 @@
   member functions of extern templates that have been declared `inline` but
   are defined out-of-line. This unfortunately specific decorator is needed
   because of differences in how different compilers handle visibility in this
-  situation.
+  situation. Like `LBAL_VIS_INLINE_FUNC`, it includes `inline` (or the
+  platform’s equivalent), so the declaration it decorates shouldn’t also say
+  `inline`.
 
   @remarks (SEEME - bitweeder) Note that we could eliminate this macro entirely
   by folding its extra handling into `LBAL_VIS_INLINE_FUNC`, but this would be
@@ -1772,7 +1782,7 @@
   decorations.
 */
 #ifndef LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC
-  #define LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC
+  #define LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC inline
 #endif
 
 /**

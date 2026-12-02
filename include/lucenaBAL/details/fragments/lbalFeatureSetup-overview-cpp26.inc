@@ -111,6 +111,22 @@
 #endif
 
 /**
+  @def LBAL_CPP26_CONTRACTS_ALWAYS_ENFORCED
+  @brief Early adoption of an always-enforced label
+  @details
+
+  SD-6 equivalent: `__cpp_contracts >= 202611L`. Note that `__cpp_contracts` has
+  multiple values associated with it from a number of different proposals, so
+  this token will have the value of the latest supported proposal, or `0` if the
+  proposal described here is not supported.
+  - `202611L` [P4451R2](https://wg21.link/P4451R2) **PDF** Early Adoption of an
+  Always-Enforced Label
+*/
+#ifndef LBAL_CPP26_CONTRACTS_ALWAYS_ENFORCED
+  #define LBAL_CPP26_CONTRACTS_ALWAYS_ENFORCED 0
+#endif
+
+/**
   @def LBAL_CPP26_DELETED_FUNCTION
   @brief `= delete(\should have a reason\)`.
   @details SD-6 equivalent: `__cpp_deleted_function >= 202403L`. This token will
@@ -179,6 +195,17 @@
 */
 #ifndef LBAL_CPP26_IMPL_REFLECTION_CLEANUP
   #define LBAL_CPP26_IMPL_REFLECTION_CLEANUP 0
+#endif
+
+/**
+  @def LBAL_CPP26_IMPL_REFLECTION_USING_DECLARATORS
+  @brief Selectively transparent `using-declarator`s (response to FI-067)
+  @details SD-6 doesn’t yet list [P4466R2](https://wg21.link/P4466R2), adopted
+  for C++26 with the value `202611L`, under a feature-test macro, so this token
+  isn’t derived from one.
+*/
+#ifndef LBAL_CPP26_IMPL_REFLECTION_USING_DECLARATORS
+  #define LBAL_CPP26_IMPL_REFLECTION_USING_DECLARATORS 0
 #endif
 
 /**

@@ -112,7 +112,8 @@
     || LBAL_LIBCPP26_SENDERS_OPTIONAL                                          \
     || LBAL_LIBCPP26_TASK                                                      \
     || LBAL_LIBCPP26_PARALLEL_ALGORITHM_RANGE                                  \
-    || LBAL_LIBCPP26_FREESTANDING_EXECUTION
+    || LBAL_LIBCPP26_FREESTANDING_EXECUTION                                    \
+    || LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION
   #include <execution>
 #endif
 
@@ -194,6 +195,7 @@
 #endif
 
 #if LBAL_LIBCPP26_CONTRACTS                                                    \
+    || LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED                                 \
     || LBAL_LIBCPP26_REPLACEABLE_CONTRACT_VIOLATION_HANDLER
   #include <contracts>
 #endif
@@ -305,13 +307,36 @@ LBAL_FP_TEST(LIBCPP26, ALGORITHM_DEFAULT_VALUE_TYPE) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE);
 #if LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE
   //	The value parameter defaults to the value type, so a braced list works
-  //	(P2248R8); P3217R0, which this token reports, extends that to
-  //	`ranges::find_last`.
+  //	(P2248R8). `ranges::find_last` and `uninitialized_fill` are the
+  //	adjoints’, so they’re left to that token.
   std::vector<std::pair<int, int>> v{{1, 2}, {3, 4}};
 
   EXPECT_EQ(std::find(v.begin(), v.end(), {3, 4}) - v.begin(), 1);
   EXPECT_EQ(std::ranges::count(v, {1, 2}), 1);
+  EXPECT_EQ((std::ranges::find(v, {3, 4}) - v.begin()), 1);
+#endif
+}
+
+LBAL_FP_TEST(LIBCPP26, ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS);
+#if LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS
+  //	`ranges::find_last` (P3217R0) and the `uninitialized_fill` family
+  //	(P3787R2) take a braced value too. libstdc++ 15 has only the first.
+  //	Checked against libstdc++ 16.
+  std::vector<std::pair<int, int>> v{{1, 2}, {3, 4}};
+
   EXPECT_EQ(std::ranges::find_last(v, {3, 4}).begin() - v.begin(), 1);
+
+  std::allocator<std::pair<int, int>> a;
+  std::pair<int, int>* p = a.allocate(2);
+
+  std::uninitialized_fill(p, p + 2, {5, 6});
+  EXPECT_EQ(p[1].second, 6);
+  std::destroy(p, p + 2);
+  std::ranges::uninitialized_fill(p, p + 2, {7, 8});
+  EXPECT_EQ(p[0].first, 7);
+  std::destroy(p, p + 2);
+  a.deallocate(p, 2);
 #endif
 }
 
@@ -376,10 +401,18 @@ LBAL_FP_TEST(LIBCPP26, ATOMIC_MIN_MAX_FLOAT) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_ATOMIC_MIN_MAX_FLOAT);
 #if LBAL_LIBCPP26_ATOMIC_MIN_MAX_FLOAT
   //	SEEME
+  //	P3008R6 also adds `fetch_fminimum`, `fetch_fmaximum` and their `_num`
+  //	forms, with defined results for NaN and signed zeros. `fetch_min` and
+  //	`fetch_max` alone don’t isolate the paper: libstdc++ 16 has them for
+  //	floating-point types, reporting only P0493R5 (`202403L`), but not the
+  //	others. The new member names are from the paper and unverified.
   std::atomic<double> a{1.5};
 
   EXPECT_EQ(a.fetch_max(2.5), 1.5);
   EXPECT_EQ(a.load(), 2.5);
+  EXPECT_EQ(a.fetch_fmaximum_num(3.5), 2.5);
+  EXPECT_EQ(a.fetch_fminimum(-1.0), 3.5);
+  EXPECT_EQ(a.load(), -1.0);
 #endif
 }
 
@@ -543,6 +576,19 @@ LBAL_FP_TEST(LIBCPP26, CONTRACTS) {
 #endif
 }
 
+LBAL_FP_TEST(LIBCPP26, CONTRACTS_ALWAYS_ENFORCED) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED);
+#if LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+  //	SEEME
+  //	The label from P4451R2, an object of unspecified type; the language
+  //	side is `LBAL_CPP26_CONTRACTS_ALWAYS_ENFORCED`’s compile-only probe.
+  using Label = decltype(std::contracts::controls::enforced);
+
+  EXPECT_TRUE(std::is_const_v<Label>);
+  EXPECT_TRUE(std::is_object_v<Label>);
+#endif
+}
+
 LBAL_FP_TEST(LIBCPP26, COPYABLE_FUNCTION) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_COPYABLE_FUNCTION);
 #if LBAL_LIBCPP26_COPYABLE_FUNCTION
@@ -624,6 +670,23 @@ LBAL_FP_TEST(LIBCPP26, EXCEPTION_PTR_CAST_BETTER_RETURN_TYPES) {
 #endif
 }
 
+LBAL_FP_TEST(LIBCPP26, EXECUTION_MEMORY_ALLOCATION) {
+  LBAL_FP_REQUIRE(LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION);
+#if LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION
+  //	SEEME
+  //	`get_scheduler_allocator` (P4453R1) falls back to `get_allocator`, and
+  //	is a forwarding query. Written from the paper; unverified.
+  namespace ex = std::execution;
+  auto env = ex::prop(ex::get_allocator, std::allocator<int>{});
+
+  EXPECT_TRUE((std::is_same_v<
+      decltype(ex::get_scheduler_allocator(env)),
+      std::allocator<int>
+  >));
+  EXPECT_TRUE(ex::forwarding_query(ex::get_scheduler_allocator));
+#endif
+}
+
 LBAL_FP_TEST(LIBCPP26, FLAT_MAP_FIXES) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_FLAT_MAP_FIXES);
 #if LBAL_LIBCPP26_FLAT_MAP_FIXES
@@ -680,8 +743,15 @@ LBAL_FP_TEST(LIBCPP26, FORMAT_PATH_FIXES) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_FORMAT_PATH_FIXES);
 #if LBAL_LIBCPP26_FORMAT_PATH_FIXES
   //	SEEME
-  //	The `g` option formats the generic form (P2319R5).
-  EXPECT_EQ(std::format("{:g}", std::filesystem::path("a/b")), "a/b");
+  //	P2319R5 adds `system_encoded_string` and
+  //	`generic_system_encoded_string`, and deprecates `string` and
+  //	`generic_string`. The `g` format option is P2845R8’s (`202403L`), so it
+  //	doesn’t isolate this paper: libstdc++ 16 has it without P2319R5. The
+  //	names are from the paper and unverified.
+  std::filesystem::path p("a/b");
+
+  EXPECT_EQ(p.system_encoded_string(), "a/b");
+  EXPECT_EQ(p.generic_system_encoded_string(), "a/b");
 #endif
 }
 
@@ -1188,9 +1258,16 @@ LBAL_FP_TEST(LIBCPP26, FUNCTION_REF_RENAME_NONTYPE) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_FUNCTION_REF_RENAME_NONTYPE);
 #if LBAL_LIBCPP26_FUNCTION_REF_RENAME_NONTYPE
   //	SEEME
-  //	`std::nontype` became `std::constant_arg` (P3774R1); the name is from
-  //	the paper and unverified.
+  //	`std::nontype` became `std::constant_arg` (P3774R1); that name is from
+  //	the paper and unverified. P3948R1 then replaced `constant_arg` with
+  //	`constant_wrapper`, so a library with that paper (libstdc++ 16) has only
+  //	`std::cw`; the probe uses it there, as for a `_RENAMING` token. Checked
+  //	against libstdc++ 16.
+  #if LBAL_LIBCPP26_FUNCTION_REF_CONSTANT_WRAPPER
+  std::function_ref<int(int)> f(std::cw<&lbal_fp_libcpp26::twice>);
+  #else
   std::function_ref<int(int)> f(std::constant_arg<&lbal_fp_libcpp26::twice>);
+  #endif
 
   EXPECT_EQ(f(3), 6);
 #endif
@@ -2364,12 +2441,23 @@ LBAL_FP_TEST(LIBCPP26, SUBMDSPAN_PADDED) {
   LBAL_FP_REQUIRE(LBAL_LIBCPP26_SUBMDSPAN_PADDED);
 #if LBAL_LIBCPP26_SUBMDSPAN_PADDED
   //	SEEME
-  using Mapping
-      = std::layout_right_padded<4>::mapping<std::dextents<std::size_t, 2>>;
-  Mapping mapping(std::dextents<std::size_t, 2>(2, 3));
+  //	P2642R6 also specifies `submdspan` for the padded layouts, so the probe
+  //	slices one; clang 19 has the padded layouts with libstdc++ 16 but can’t
+  //	compile `submdspan` there. Checked against gcc 16 and clang 20–22 with
+  //	libstdc++ 16.
+  using Extents = std::dextents<std::size_t, 2>;
+  using Mapping = std::layout_right_padded<4>::mapping<Extents>;
+  Mapping mapping(Extents(2, 3));
 
   EXPECT_EQ(mapping.stride(0), 4u);
   EXPECT_EQ(mapping.required_span_size(), 7u);
+
+  int data[8] = {0, 1, 2, 3, 4, 5, 6, 7};
+  std::mdspan<int, Extents, std::layout_right_padded<4>> m(data, mapping);
+  auto row = std::submdspan(m, 1, std::full_extent);
+
+  EXPECT_EQ(row.extent(0), 3u);
+  EXPECT_EQ(row[2], 6);
 #endif
 }
 

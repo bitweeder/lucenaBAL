@@ -84,6 +84,13 @@ get_directory_property (LBAL_FN_DIRECTORY_DEFINITIONS DIRECTORY ${PROJECT_SOURCE
 set (LBAL_FN_DEFINITIONS)
 
 foreach (LBAL_DEFINITION IN LISTS LBAL_FN_INTERFACE_DEFINITIONS LBAL_FN_DIRECTORY_DEFINITIONS)
+	#	The platform definitions are build-tree only (`lbalTargetPlatform.cmake`),
+	#	so they come wrapped in `$<BUILD_INTERFACE:…>`, which `try_compile`
+	#	wouldn’t evaluate; this is the build tree, so unwrap them.
+	if (LBAL_DEFINITION MATCHES "^\\$<BUILD_INTERFACE:(.*)>$")
+		set (LBAL_DEFINITION "${CMAKE_MATCH_1}")
+	endif ()
+
 	#	Only what can change a token matters; the packaging strings don’t.
 	if (LBAL_DEFINITION MATCHES "^LBAL_(TARGET|CONFIG)_")
 		list (APPEND LBAL_FN_DEFINITIONS "-D${LBAL_DEFINITION}")
@@ -122,7 +129,9 @@ function (lbal_fn_try LBAL_out_var LBAL_std LBAL_content)
 	try_compile (
 		LBAL_result
 		SOURCE_FROM_CONTENT lbalFalseNegative.cpp "${LBAL_content}"
-		CMAKE_FLAGS "-DINCLUDE_DIRECTORIES=${LBAL_FN_INCLUDES}"
+		CMAKE_FLAGS
+			"-DINCLUDE_DIRECTORIES=${LBAL_FN_INCLUDES}"
+			-DCMAKE_CXX_SCAN_FOR_MODULES=OFF
 		COMPILE_DEFINITIONS ${LBAL_FN_DEFINITIONS} ${LBAL_PROBE_STRICT_OPTIONS} ${LBAL_options} ${LBAL_OPTIONS}
 		CXX_STANDARD ${LBAL_std}
 		CXX_STANDARD_REQUIRED ON
@@ -196,8 +205,12 @@ cmake_host_system_information (RESULT LBAL_FN_JOBS QUERY NUMBER_OF_LOGICAL_CORES
 #	entry, exactly as `lbal_fn_cached_try` would. The pending tries are
 #	parallel lists: `<list>_ENTRIES`, `_HASHES`, `_CONTENTS` and `_HARD` (1 for
 #	a compile-only probe, which gets `LBAL_PROBE_WERROR_OPTIONS`). Sets
-#	`LBAL_out_var` to FALSE if the project itself couldn’t be configured, so the
-#	caller can fall back to separate tries.
+#	`LBAL_out_var` to FALSE if the project itself couldn’t be configured, or if
+#	its control target, which only includes lucenaBAL with the same options,
+#	didn’t compile, so the caller can fall back to separate tries. Without the
+#	control, anything that breaks every target at once (a missing module
+#	scanner, say) would read as every probe failing, and so as every token
+#	passing its false-negative test.
 function (lbal_fn_batch LBAL_out_var LBAL_std LBAL_list)
 	set (LBAL_dir "${CMAKE_CURRENT_BINARY_DIR}/lbalFalseNegative-cxx${LBAL_std}/batch")
 	set (LBAL_build "${LBAL_dir}/build")
@@ -213,10 +226,17 @@ function (lbal_fn_batch LBAL_out_var LBAL_std LBAL_list)
 	list (JOIN LBAL_PROBE_WERROR_OPTIONS " " LBAL_werror_text)
 	list (JOIN LBAL_FN_INCLUDES "\" \"" LBAL_includes_text)
 
-	set (LBAL_project "cmake_minimum_required (VERSION 3.30)\nproject (lbalFalseNegativeBatch CXX)\n")
+	set (LBAL_project "cmake_minimum_required (VERSION 3.30)\nproject (lbalFalseNegativeBatch CXX)\nset (CMAKE_CXX_SCAN_FOR_MODULES OFF)\n")
 	string (APPEND LBAL_project "separate_arguments (LBAL_COMMON NATIVE_COMMAND [==[${LBAL_common_text}]==])\n")
 	string (APPEND LBAL_project "separate_arguments (LBAL_WERROR NATIVE_COMMAND [==[${LBAL_werror_text}]==])\n")
 	string (APPEND LBAL_project "set (LBAL_OUTPUTS)\n")
+
+	file (WRITE "${LBAL_dir}/control.cpp" "#include <lucenaBAL/lucenaBAL.hpp>\n")
+	string (APPEND LBAL_project "add_library (control STATIC control.cpp)\n")
+	string (APPEND LBAL_project "target_include_directories (control PRIVATE \"${LBAL_includes_text}\")\n")
+	string (APPEND LBAL_project "target_compile_options (control PRIVATE \${LBAL_COMMON} \${LBAL_WERROR})\n")
+	string (APPEND LBAL_project "set_target_properties (control PROPERTIES CXX_STANDARD ${LBAL_std} CXX_STANDARD_REQUIRED ON CXX_EXTENSIONS OFF)\n")
+	string (APPEND LBAL_project "string (APPEND LBAL_OUTPUTS \"control=$<TARGET_FILE:control>\\n\")\n")
 
 	list (LENGTH ${LBAL_list}_ENTRIES LBAL_count)
 	math (EXPR LBAL_last "${LBAL_count} - 1")
@@ -286,6 +306,25 @@ function (lbal_fn_batch LBAL_out_var LBAL_std LBAL_list)
 	)
 
 	file (STRINGS "${LBAL_build}/outputs.txt" LBAL_outputs)
+
+	#	The control must have compiled, or no result here means anything.
+	set (LBAL_control_ok FALSE)
+
+	foreach (LBAL_line IN LISTS LBAL_outputs)
+		#	Nested, since `${CMAKE_MATCH_1}` in the same condition would be
+		#	expanded before the match runs.
+		if (LBAL_line MATCHES "^control=(.*)$")
+			if (EXISTS "${CMAKE_MATCH_1}")
+				set (LBAL_control_ok TRUE)
+			endif ()
+		endif ()
+	endforeach ()
+
+	if (NOT LBAL_control_ok)
+		message (WARNING "False-negative tests: the C++${LBAL_std} batch project’s control target, which only includes lucenaBAL, didn’t compile, so its probes are tried one at a time")
+		set (${LBAL_out_var} FALSE PARENT_SCOPE)
+		return ()
+	endif ()
 
 	foreach (LBAL_line IN LISTS LBAL_outputs)
 		if (LBAL_line MATCHES "^t([0-9]+)=(.*)$")

@@ -176,19 +176,76 @@
     #endif
   #endif
 
+  //	SEEME clang 17 and 18 predefine `__cpp_constexpr` as `202211L`
+  //	(P2647R1), but P2448R2 (relaxing `constexpr` restrictions) only from
+  //	clang 19; see clang’s C++ status page. Before that, a `constexpr`
+  //	function with a non-literal parameter or return type is still an error.
+  //	Checked against clang 17–20.
+  #if (__clang_major__ < 19) && LBAL_CPP23_CONSTEXPR_RELAX_RESTRICTIONS
+    #undef LBAL_CPP23_CONSTEXPR_RELAX_RESTRICTIONS
+    #define LBAL_CPP23_CONSTEXPR_RELAX_RESTRICTIONS 0
+  #endif
+
+  //	SEEME clang implements these earlier features without reporting them.
+  //	P1330R0 (changing the active member of a union in a `constexpr`
+  //	function) is listed as “Clang 10” on clang’s C++ status page, but in
+  //	C++20 mode `__cpp_constexpr` stays at `201907L` until clang 21. P0847R7
+  //	(deducing `this`) is listed as “Clang 18”, but
+  //	`__cpp_explicit_this_parameter` is only predefined from clang 20. Both
+  //	probes compile with clang 19 under `-pedantic-errors`.
+  #if (LBAL_cpp_version > LBAL_CPP17_VERSION)                                  \
+      && (__clang_major__ >= 10)                                               \
+      && !LBAL_CPP20_CONSTEXPR_CHANGE_ACTIVE_UNION_MEMBER
+    #undef LBAL_CPP20_CONSTEXPR_CHANGE_ACTIVE_UNION_MEMBER
+    #define LBAL_CPP20_CONSTEXPR_CHANGE_ACTIVE_UNION_MEMBER 202002L
+  #endif
+  #if (LBAL_cpp_version > LBAL_CPP20_VERSION)                                  \
+      && (__clang_major__ >= 18)                                               \
+      && !LBAL_CPP23_EXPLICIT_THIS_PARAMETER
+    #undef LBAL_CPP23_EXPLICIT_THIS_PARAMETER
+    #define LBAL_CPP23_EXPLICIT_THIS_PARAMETER 202110L
+  #endif
+
+  //	SEEME clang implements these C++23 features before predefining their
+  //	SD-6 values. P2266R3 (simpler implicit move) is listed as “Clang 13” on
+  //	clang’s C++ status page, but `__cpp_implicit_move` stays at P1825R0’s
+  //	`202011L` until clang 19; P0849R8 (`auto(x)`) is listed as “Clang 15”,
+  //	but `__cpp_auto_cast` is only predefined from clang 18. Both probes pass
+  //	with clang 17 and 18. The Apple clang releases concerned are below the
+  //	supported floor (Apple clang 21), so they aren’t mapped in the AppleClang
+  //	header.
+  #if (LBAL_cpp_version > LBAL_CPP20_VERSION)
+    #if (__clang_major__ >= 13) && (LBAL_CPP23_IMPLICIT_MOVE < 202207L)
+      #undef LBAL_CPP23_IMPLICIT_MOVE
+      #define LBAL_CPP23_IMPLICIT_MOVE 202207L
+    #endif
+    #if (__clang_major__ >= 15) && !LBAL_CPP23_AUTO_CAST
+      #undef LBAL_CPP23_AUTO_CAST
+      #define LBAL_CPP23_AUTO_CAST 202110L
+    #endif
+  #endif
+
   //	SEEME clang implements these C++26 features without predefining their
   //	SD-6 macros. P2963R3 (ordering of constraints involving fold
   //	expressions) is listed as “Clang 19” on clang’s C++ status page, but
   //	`__cpp_fold_expressions` stays at `201603L`. P2841R7 (concept and
   //	variable-template template-parameters) is listed as “No” there, but
-  //	clang 23 accepts it in C++26 under `-pedantic-errors`; the version bound
-  //	is the first release we’ve checked.
+  //	clang 22 and 23 accept it in C++26 under `-pedantic-errors`, and 17–21
+  //	reject it.
   #if (LBAL_cpp_version > LBAL_CPP23_VERSION)
     #if (__clang_major__ >= 19)                                                \
         && !defined(LBAL_CPP26_FOLD_EXPRESSIONS_CONSTRAINTS)
       #define LBAL_CPP26_FOLD_EXPRESSIONS_CONSTRAINTS 202406L
     #endif
-    #if (__clang_major__ >= 23) && !defined(LBAL_CPP26_TEMPLATE_PARAMETERS)
+    //	SEEME clang 22’s Microsoft name mangler crashes on any template with a
+    //	concept template parameter, so with the MSVC ABI (clang-cl, or a
+    //	`*-windows-msvc` target) the feature’s main use doesn’t compile; the
+    //	Itanium ABI is unaffected. Found by CI’s clang-cl 22.1.3, and reproduced
+    //	with `clang++-22 --target=x86_64-pc-windows-msvc -c`.
+    //	VERME clang 22 with the MSVC ABI; clang 23 is tested again.
+    #if (__clang_major__ >= 22)                                                \
+        && !(defined(_MSC_VER) && (__clang_major__ < 23))                      \
+        && !defined(LBAL_CPP26_TEMPLATE_PARAMETERS)
       #define LBAL_CPP26_TEMPLATE_PARAMETERS 202502L
     #endif
   #endif

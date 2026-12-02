@@ -31,11 +31,19 @@ raw() {
   std::uninitialized_fill(p + 1, p + 3, 4);
   int v = p[0] + p[1] + p[2];
   std::destroy_n(p, 3);
+
+  //	A trivially copyable type, which libraries copy with `memcpy` at run
+  //	time: libstdc++ 16 only takes a `constexpr` path for it when it reports
+  //	the feature, so clang 19 compiles everything above but not this.
+  int src[3] = {1, 2, 3};
+  std::uninitialized_copy(src, src + 3, p);
+  v += p[0] + p[1] + p[2];
+  std::destroy_n(p, 3);
   a.deallocate(p, 3);
   return v;
 }
 
-static_assert(raw() == 8);
+static_assert(raw() == 14);
 
 }  // namespace lbal_fp
 #endif

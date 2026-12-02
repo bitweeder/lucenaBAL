@@ -28,15 +28,35 @@
 
 /**
   @def LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE
+  @brief Enabling list-initialization for algorithms
+  @details
+
+  SD-6 equivalent: `__cpp_lib_algorithm_default_value_type >= 202403L`. Note
+  that `__cpp_lib_algorithm_default_value_type` has multiple values associated
+  with it from a number of different proposals, so this token will have the
+  value of the latest supported proposal, or `0` if the proposal described here
+  is not supported.
+  - `202403L` [P2248R8](https://wg21.link/P2248R8) Enabling list-initialization
+  for algorithms
+
+  @sa `<algorithm>` `<deque>` `<forward_list>` `<list>` `<memory>` `<ranges>`
+  `<string>` `<vector>`
+*/
+#ifndef LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE
+  #define LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE 0
+#endif
+
+/**
+  @def LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS
   @brief Adjoints to 'Enabling list-initialization for algorithms': `find_last`
   and `uninitialized_fill`
   @details
 
-  SD-6 equivalent: `__cpp_lib_algorithm_default_value_type >= 202603L`.
-  This token will have a value of `0` if the proposal described here is not
-  supported.
-  - `202603L` [P2248R8](https://wg21.link/P2248R8) Enabling list-initialization
-  for algorithms
+  SD-6 equivalent: `__cpp_lib_algorithm_default_value_type >= 202603L`. Note
+  that `__cpp_lib_algorithm_default_value_type` has multiple values associated
+  with it from a number of different proposals, so this token will have the
+  value of the latest supported proposal, or `0` if the proposal described here
+  is not supported.
   - `202603L` [P3217R0](https://wg21.link/P3217R0) Adjoints to "Enabling
   list-initialization for algorithms": `find_last`
   - `202603L` [P3787R2](https://wg21.link/P3787R2) Adjoints to "Enabling
@@ -45,8 +65,8 @@
   @sa `<algorithm>` `<deque>` `<forward_list>` `<list>` `<memory>` `<ranges>`
   `<string>` `<vector>`
 */
-#ifndef LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE
-  #define LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE 0
+#ifndef LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS
+  #define LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS 0
 #endif
 
 /**
@@ -64,13 +84,35 @@
 #endif
 
 /**
+  @def LBAL_LIBCPP26_APPLY_REFLECTION
+  @brief Reflection equivalents of `is_applicable`, `is_nothrow_applicable`
+  and `apply_result`
+  @details
+
+  SD-6 equivalent: `__cpp_lib_apply >= 202603L`. Note that `__cpp_lib_apply` has
+  multiple values associated with it from a number of different proposals, so
+  this token will have the value of the latest supported proposal, or `0` if the
+  proposal described here is not supported.
+  - `202603L` [LWG4567](https://wg21.link/LWG4567) Feature test macro value for
+  `apply_result`, `is_applicable`
+  - `202603L` [P3795R2](https://wg21.link/P3795R2) Miscellaneous Reflection
+  Cleanup
+
+  @sa `freestanding` `<tuple>` `<type_traits>`
+*/
+#ifndef LBAL_LIBCPP26_APPLY_REFLECTION
+  #define LBAL_LIBCPP26_APPLY_REFLECTION 0
+#endif
+
+/**
   @def LBAL_LIBCPP26_APPLY_RESULT
   @brief `std::apply` result
   @details SD-6 equivalent: `__cpp_lib_apply >= 202506L`. Note that
   `__cpp_lib_apply` has multiple values associated with it from a number of
   different proposals, so this token will have the value of the latest supported
   proposal, or `0` if the proposal described here is not supported.
-  - `202506L` [P1317R2](https://wg21.link/P1317R2) **PDF** 3 `std::apply result`
+  - `202506L` [P1317R2](https://wg21.link/P1317R2) **PDF** Remove return type
+  deduction in `std::apply`
 
   @sa `freestanding` `<tuple>` `<type_traits>`
 */
@@ -236,14 +278,14 @@
 
 /**
   @def LBAL_LIBCPP26_CONSTANT_WRAPPER
-  @brief std::constexpr_wrapper
+  @brief `std::constant_wrapper`
   @details SD-6 equivalent: `__cpp_lib_constant_wrapper >= 202506L`. Note that
   `__cpp_lib_constant_wrapper` has multiple values associated with it from a
   number of different proposals, so this token will have the value of the latest
   supported proposal, or `0` if the proposal described here is not supported.
-  - `202506L` [P2781R9](https://wg21.link/P2781R9) std::constexpr_wrapper
+  - `202506L` [P2781R9](https://wg21.link/P2781R9) `std::constant_wrapper`
 
-  @sa `freestanding` `<type_traits>` `<utility>`
+  @sa `freestanding` `<utility>`
 */
 #ifndef LBAL_LIBCPP26_CONSTANT_WRAPPER
   #define LBAL_LIBCPP26_CONSTANT_WRAPPER 0
@@ -261,7 +303,7 @@
   - `202603L` [P3978R3](https://wg21.link/P3978R3) **PDF** `constant_wrapper`
   should unwrap on call and subscript
 
-  @sa `freestanding` `<type_traits>` `<utility>`
+  @sa `freestanding` `<utility>`
 */
 #ifndef LBAL_LIBCPP26_CONSTANT_WRAPPER_UNWRAP_ON_CALL
   #define LBAL_LIBCPP26_CONSTANT_WRAPPER_UNWRAP_ON_CALL 0
@@ -570,6 +612,26 @@
 #endif
 
 /**
+  @def LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING
+  @brief `constexpr` integral overloads of `std::to_string` and
+  `std::to_wstring`
+  @details
+
+  SD-6 equivalent: `__cpp_lib_constexpr_string >= 202511L`. Note that
+  `__cpp_lib_constexpr_string` has multiple values associated with it from a
+  number of different proposals, so this token will have the value of the latest
+  supported proposal, or `0` if the proposal described here is not supported.
+  - `202511L` [LWG4531](https://wg21.link/LWG4531) Should there be a
+  feature-test macro update for constexpr `std::to_(w)string`?
+  - `202511L` [P3391R2](https://wg21.link/P3391R2) `constexpr std::format`
+
+  @sa `<string>`
+*/
+#ifndef LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING
+  #define LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING 0
+#endif
+
+/**
   @def LBAL_LIBCPP26_CONSTEXPR_UNORDERED_MAP
   @brief constexpr containers and adapters
   @details SD-6 equivalent: `__cpp_lib_constexpr_unordered_map >= 202502L`.
@@ -637,14 +699,34 @@
 /**
   @def LBAL_LIBCPP26_CONTRACTS
   @brief Add the `<contracts>` library support
-  @details SD-6 equivalent: `__cpp_lib_contracts >= 202502L`. This token will
-  have a value of `0` if the proposal described here is not supported.
+  @details SD-6 equivalent: `__cpp_lib_contracts >= 202502L`. Note that
+  `__cpp_lib_contracts` has multiple values associated with it from a number of
+  different proposals, so this token will have the value of the latest supported
+  proposal, or `0` if the proposal described here is not supported.
   - `202502L` [P2900R14](https://wg21.link/P2900R14) **PDF** Contracts for C++
 
   @sa `<contracts>` `freestanding`
 */
 #ifndef LBAL_LIBCPP26_CONTRACTS
   #define LBAL_LIBCPP26_CONTRACTS 0
+#endif
+
+/**
+  @def LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+  @brief Early adoption of an always-enforced label
+  @details
+
+  SD-6 equivalent: `__cpp_lib_contracts >= 202611L`. Note that
+  `__cpp_lib_contracts` has multiple values associated with it from a number of
+  different proposals, so this token will have the value of the latest supported
+  proposal, or `0` if the proposal described here is not supported.
+  - `202611L` [P4451R2](https://wg21.link/P4451R2) **PDF** Early Adoption of an
+  Always-Enforced Label
+
+  @sa `<contracts>` `freestanding`
+*/
+#ifndef LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+  #define LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED 0
 #endif
 
 /**
@@ -770,6 +852,17 @@
 */
 #ifndef LBAL_LIBCPP26_EXCEPTION_PTR_CAST_CONSTEXPR
   #define LBAL_LIBCPP26_EXCEPTION_PTR_CAST_CONSTEXPR 0
+#endif
+
+/**
+  @def LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION
+  @brief Memory allocation with senders/receivers (response to IE-133)
+  @details SD-6 doesn’t yet list [P4453R1](https://wg21.link/P4453R1), adopted
+  for C++26 with the value `202611L`, under a feature-test macro, so this token
+  isn’t derived from one.
+*/
+#ifndef LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION
+  #define LBAL_LIBCPP26_EXECUTION_MEMORY_ALLOCATION 0
 #endif
 
 /**
@@ -1879,7 +1972,7 @@
   SD-6 equivalent: `__cpp_lib_is_structural >= 202603L`. This token will have a
   value of `0` if the proposal described here is not supported.
   - `202603L` [P3856R8](https://wg21.link/P3856R8) **PDF** New reflection
-  metafunction—
+  metafunction - `is_structural_type` (US NB comment 49)
 
   @sa `freestanding` `<meta>` `<type_traits>`
 */
@@ -2595,8 +2688,8 @@
   `__cpp_lib_simd` has multiple values associated with it from a number of
   different proposals, so this token will have the value of the latest supported
   proposal, or `0` if the proposal described here is not supported.
-  - `202502L` [P2933R4](https://wg21.link/P2933R4) Extend header function with
-  overloads for std::simd
+  - `202502L` [P2933R4](https://wg21.link/P2933R4) Extend `<bit>` header
+  function with overloads for `std::simd`
 
   @sa `<simd>`
 */
@@ -2828,6 +2921,8 @@
 
   SD-6 equivalent: `__cpp_lib_stdbit_h >= 202603L`. This token will have a value
   of `0` if the proposal described here is not supported.
+  - `202603L` [LWG4550](https://wg21.link/LWG4550) Need new feature test macros
+  for `<stdckdint.h>` and `<stdbit.h>`
   - `202603L` [P3370R1](https://wg21.link/P3370R1) Add new library headers from
   C23
 
@@ -2844,6 +2939,8 @@
 
   SD-6 equivalent: `__cpp_lib_stdckdint_h >= 202603L`. This token will have a
   value of `0` if the proposal described here is not supported.
+  - `202603L` [LWG4550](https://wg21.link/LWG4550) Need new feature test macros
+  for `<stdckdint.h>` and `<stdbit.h>`
   - `202603L` [P3370R1](https://wg21.link/P3370R1) Add new library headers from
   C23
 
@@ -2881,6 +2978,22 @@
 */
 #ifndef LBAL_LIBCPP26_STRING_VIEW_CONCAT
   #define LBAL_LIBCPP26_STRING_VIEW_CONCAT 0
+#endif
+
+/**
+  @def LBAL_LIBCPP26_STRUCTURAL_TYPES
+  @brief Pragmatic approach to standard structural types
+  @details
+
+  SD-6 equivalent: `__cpp_lib_structural_types >= 202611L`. This token will have
+  a value of `0` if the proposal described here is not supported.
+  - `202611L` [P3861R1](https://wg21.link/P3861R1) **PDF** Pragmatic approach to
+  standard structural types
+
+  @sa `<optional>` `<span>` `<string_view>` `<tuple>` `<variant>`
+*/
+#ifndef LBAL_LIBCPP26_STRUCTURAL_TYPES
+  #define LBAL_LIBCPP26_STRUCTURAL_TYPES 0
 #endif
 
 /**

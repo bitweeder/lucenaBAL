@@ -9,7 +9,7 @@ The purpose of the Lucena Build Abstraction Library (**lucenaBAL**) is to provid
 We don’t track every accepted proposal to the Standard—as represented by [WG21 papers](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/)—but rather mostly only those that have been assigned an [SD-6 token value](https://isocpp.org/std/standing-documents/sd-6-sg10-feature-test-recommendations) (i.e., features which will ultimately appear in the Standard under `tab:cpp.predefined.ft`, `tab:cpp.cond.ha`, or `version.syn`). There are some exceptions:
 - Features that probably _should_ have official tokens.
 - Meta-features that bundle related tokens together—typically Language+Library—when they are useless without each other; these will still have per-component tokens.
-- Proxy tokens representing partial implmentation of a given feature when that implementation is useful on its own and the token would represent the shipping state of a major compiler or Standard library implementation.
+- Proxy tokens representing partial implementation of a given feature when that implementation is useful on its own and the token would represent the shipping state of a major compiler or Standard library implementation.
 
 In addition to the feature detection tokens, there are a number of decorator symbols and preprocessor functions defined which provide abstractions around common concepts that are useful, e.g., ABI control.
 
@@ -70,21 +70,27 @@ cmake --build build --target install
 ```
 
 This will generate headers and test binaries in the build directory (docs too, if you add `-DLBAL_BUILD_DOCS=ON`; see below), then install to subdirectories in an optionally-specified directory (the default is `/usr/local` if `-DCMAKE_INSTALL_PREFIX` is not provided):
-- headers will go into `include/`
-- CMake configs will go into `share/`
+- headers will go into `include/lucenaBAL/`
+- CMake package files will go into `share/lucenaBAL/cmake/`
+- the license will go into `share/doc/lucenaBAL/`
 
-Note that if installing to `/usr/local`, you may need to replace the last line with `cd build && sudo make install`; tests and docs will always remain in the `build` directory.
+Note that if installing to `/usr/local`, you may need to replace the last line with `cd build && sudo make install`; tests and docs will always remain in the `build` directory, and nothing from the tests is installed.
+
+Alternatively, each [release](https://github.com/bitweeder/lucenaBAL/releases) includes a prebuilt package, `lucenaBAL-<version>.tar.xz` (or `.zip`), with the same contents as an install. There is only one package for every platform and compiler, since the library is header-only. Unpack it anywhere and point CMake at it, e.g. with `-DCMAKE_PREFIX_PATH=/path/to/lucenaBAL-<version>`; then, in your project:
+
+```cmake
+find_package(lucenaBAL 3 CONFIG REQUIRED)
+target_link_libraries(your_target PRIVATE lucenaBAL::lucenaBAL)
+```
 
 Since lucenaBAL is a header-only library, it is not necessary to link to it; simply `#include <lucenaBAL/lucenaBAL.hpp>` where you need feature tests once the headers are installed. Usage information is available in the [online docs](https://bitweeder.github.io/lucenaBAL/html/index.html), which are sourced from headers themselves (primarily in `<lucenaBAL/lbalFeatureSetup.hpp>` and its included fragments).
 
-If you link against the installed CMake target (`lucenaBAL::lucenaBAL`), the target platform is set for you, based on the `CMAKE_SYSTEM_NAME` that was in effect when lucenaBAL was configured. If you use the headers some other way, you must define exactly one of the following to `1` yourself, or `lbalDefinitionTests.hpp` will stop the build with an `#error`:
+If you link against the CMake target (`lucenaBAL::lucenaBAL`), the target platform is set for you, based on your own project’s `CMAKE_SYSTEM_NAME` (and, for an iOS-family Simulator, `CMAKE_OSX_SYSROOT`), so the same install or package works for any platform you build for. The target also selects C++26 (`/std:c++latest` with MSVC and clang-cl). If you use the headers some other way, put the directory containing `lucenaBAL/` on your include path, and define exactly one of the following to `1` yourself, or `lbalDefinitionTests.hpp` will stop the build with an `#error`:
 
 | Platform | Token |
 | :- | :- |
 | macOS | `LBAL_TARGET_OS_MACOS` |
-| iOS | `LBAL_TARGET_OS_IOS` |
-| tvOS | `LBAL_TARGET_OS_TVOS` |
-| watchOS | `LBAL_TARGET_OS_WATCHOS` |
+| iOS, tvOS, watchOS, visionOS | `LBAL_TARGET_OS_IOS` (and also `LBAL_TARGET_OS_IOS_SIM` for a Simulator) |
 | Windows | `LBAL_TARGET_OS_WINAPI` |
 | Linux, FreeBSD, NetBSD, OpenBSD | `LBAL_TARGET_OS_X11`* |
 
@@ -93,6 +99,13 @@ If you link against the installed CMake target (`lucenaBAL::lucenaBAL`), the tar
 ## Prerequisites
 
 The lucenaBAL headers require compiler support for C++11 or later. By default, the CMake target assumes C++26 (`cxx_std_26`, or `/std:c++latest` under MSVC); building the tests requires a minimum of C++17. The library has been tested with many versions of **gcc**, **Microsoft Visual Studio**, **Xcode**, and **llvm/clang** (including clang-cl), both with the compilers’ bundled Standard Library implementations, as well as with others. Support for pre-C++17 compilers should be considered spotty, and generally we only actively maintain compatibility with the 2 most recent major macOS family versions when it comes to Xcode.
+
+We regularly test only with these toolchains or newer:
+- **Clang** 21 and **Apple Clang** 21 (Xcode)
+- **gcc** 14
+- **Microsoft Visual Studio** 2026 (MSVC 14.50, `_MSC_VER` 1950)
+
+Older releases may well work, and the library still contains fixups for many of them, but those fixups are best-effort and aren’t regularly checked.
 
 ## Building, Installing, and Testing
 
@@ -116,10 +129,15 @@ Additionally in line 2, the build type may be chosen from the usual set with the
 Line 4 can be replaced by `cd build && sudo make install` when installing to a system dir such as `/usr/local`. Tests are generated by default and left in `build/tests`. They can be run in situ by changing line 4 to `ctest --test-dir build` (or `cmake --build build --target test`). With a multi-config generator such as Visual Studio or Xcode, pass the configuration to both the build and the tests, e.g. `cmake --build build --config Release` and `ctest --test-dir build -C Release`; without `-C`, no tests will run. Tests can be scripted in the usual way for CMake and CTest, for example in order to only install the library if testing succeeds.
 
 The default tests are:
-- `lbalTest.Validation`, which compiles every feature token and logs those that are unsupported, along with tests of the formatting and decorator macros
+- `lbalTest.*`, which compile every feature token and log those that are unsupported, and test the formatting and decorator macros
+- `lbalExample.<name>`, which builds and runs each of the documented examples in `examples/`
+- `lbalVisibility.Replace` and `lbalVisibility.NoReplace`, which check that a client can replace a function exported from a shared library built with the `LBAL_VIS_OVERLOADABLE_FUNC_*` decorators, and still links to the library’s own when it doesn’t
 - `lbalTokenCoverage`, which checks that every documented token has a test and, for language tokens, a guard against being defined outside the library
+- `lbalInstall.FindPackage`, which installs the library into a scratch directory, checks that nothing but lucenaBAL’s own files was installed, and builds a small client against it with `find_package`
 
 Linting is possible by changing line 4 to `cmake --build build --target format` to run `clang-format` against all source files under `include` and `tests`, which is handy if you’re not using `git` prehooks or some code editor facility to lint as you go. Relatedly, using `format-dry` instead of `format` will preview the changes instead of simply applying them.
+
+To make the distributable package yourself, configure with `-DBUILD_TESTING=OFF` (tests aren’t needed for it) and run `cpack` in the build directory; it writes `lucenaBAL-<version>.tar.xz` and `.zip` there.
 
 Docs can also be generated, if desired, by adding `-DLBAL_BUILD_DOCS=ON` to line 2 and building normally. This requires [Doxygen](https://www.doxygen.nl/), and the docs are left in `build/docs/doxygen/html`.
 
@@ -144,8 +162,6 @@ A token that is `0` although its feature works is a false negative. A second opt
 The forced compiles happen when CMake configures the project, since failing to compile is the expected result. This adds a couple of minutes for the newest Standard, and up to several minutes for each older Standard requested, as more tokens are `0` there. Results are cached, so reconfiguring only re-runs what changed. The results are reported under CTest as `cxx<NN>.lbalFalseNegative.<token>`: a nonzero token is skipped, as the false-positive suite covers it.
 
 CI always runs this suite too: on `main` at `latest`, plus any older Standards set in the repository variable `LBAL_FALSE_NEGATIVE_TEST_STANDARDS`, and on those `develop` branches in every mode.
-
-As indicated above, we do _not_ currently perform false-negative tests for tokens specific to C++26 and later. This is a work-in-progress.
 
 ## To-Do
 
@@ -172,6 +188,7 @@ We use [SemVer](https://semver.org/) for versioning. For the versions available,
 ### Breaking changes in 3.0:
 
 - lucenaBAL no longer defines `WIN32_LEAN_AND_MEAN` or `NOMINMAX` on Windows. It never includes `<windows.h>` itself, so these only ever affected client code, and only when `<windows.h>` was included after lucenaBAL. If you relied on them, define them in your build flags (e.g. `target_compile_definitions(… PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)`) so every translation unit sees the same `<windows.h>`.
+- `LBAL_VIS_INLINE_FUNC` and `LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC` now include `inline` themselves (`__forceinline` with MSVC and clang-cl, as before), so they work the same way on every platform. Remove your own `inline` from declarations that use them: writing it twice is an error with gcc and a warning elsewhere. Explicit instantiations can’t be `inline`, so decorate those with `LBAL_VIS_HIDDEN` instead.
 - Pre-release token names for C++26 and older have all been removed; only “C++2d” remains as a stand-in for C++29 until that Standard is further along.
 - Relatedly, tokens for experimental features that are now in published Standards, deprecated and removed tokens prior to C++23, and renamed tokens have all been removed from lucenaBAL. They’re still tracked and can be re-added as internal values (i.e., not in published docs) if there’s a need, but a review of published sources suggested there wouldn’t be an issue.
 

@@ -16,11 +16,13 @@
     || defined(LBAL_CPP26_CONSTEXPR_PLACEMENT_NEW)                             \
     || defined(LBAL_CPP26_CONSTEXPR_VIRTUAL_INHERITANCE)                       \
     || defined(LBAL_CPP26_CONTRACTS)                                           \
+    || defined(LBAL_CPP26_CONTRACTS_ALWAYS_ENFORCED)                           \
     || defined(LBAL_CPP26_DELETED_FUNCTION)                                    \
     || defined(LBAL_CPP26_EXPANSION_STATEMENTS)                                \
     || defined(LBAL_CPP26_FOLD_EXPRESSIONS_CONSTRAINTS)                        \
     || defined(LBAL_CPP26_IMPL_REFLECTION)                                     \
     || defined(LBAL_CPP26_IMPL_REFLECTION_CLEANUP)                             \
+    || defined(LBAL_CPP26_IMPL_REFLECTION_USING_DECLARATORS)                   \
     || defined(LBAL_CPP26_PACK_INDEXING)                                       \
     || defined(LBAL_CPP26_PLACEHOLDER_VARIABLES)                               \
     || defined(LBAL_CPP26_PP_EMBED)                                            \

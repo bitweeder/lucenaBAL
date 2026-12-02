@@ -11,17 +11,30 @@
 ------------------------------------------------------------------------------*/
 
 #if !defined(LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE)
-  #if __cpp_lib_algorithm_default_value_type >= 202603L
+  #if __cpp_lib_algorithm_default_value_type >= 202403L
     #define LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE                         \
       __cpp_lib_algorithm_default_value_type
   #endif
 #endif  //  LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE
+
+#if !defined(LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS)
+  #if __cpp_lib_algorithm_default_value_type >= 202603L
+    #define LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS                \
+      __cpp_lib_algorithm_default_value_type
+  #endif
+#endif  //  LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS
 
 #if !defined(LBAL_LIBCPP26_ALIGNED_ACCESSOR)
   #if __cpp_lib_aligned_accessor >= 202411L
     #define LBAL_LIBCPP26_ALIGNED_ACCESSOR __cpp_lib_aligned_accessor
   #endif
 #endif  //  LBAL_LIBCPP26_ALIGNED_ACCESSOR
+
+#if !defined(LBAL_LIBCPP26_APPLY_REFLECTION)
+  #if __cpp_lib_apply >= 202603L
+    #define LBAL_LIBCPP26_APPLY_REFLECTION __cpp_lib_apply
+  #endif
+#endif  //  LBAL_LIBCPP26_APPLY_REFLECTION
 
 #if !defined(LBAL_LIBCPP26_APPLY_RESULT)
   #if __cpp_lib_apply >= 202506L
@@ -228,6 +241,12 @@
   #endif
 #endif  //  LBAL_LIBCPP26_CONSTEXPR_STACK
 
+#if !defined(LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING)
+  #if __cpp_lib_constexpr_string >= 202511L
+    #define LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING __cpp_lib_constexpr_string
+  #endif
+#endif  //  LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING
+
 #if !defined(LBAL_LIBCPP26_CONSTEXPR_UNORDERED_MAP)
   #if __cpp_lib_constexpr_unordered_map >= 202502L
     #define LBAL_LIBCPP26_CONSTEXPR_UNORDERED_MAP                              \
@@ -260,6 +279,12 @@
     #define LBAL_LIBCPP26_CONTRACTS __cpp_lib_contracts
   #endif
 #endif  //  LBAL_LIBCPP26_CONTRACTS
+
+#if !defined(LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED)
+  #if __cpp_lib_contracts >= 202611L
+    #define LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED __cpp_lib_contracts
+  #endif
+#endif  //  LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
 
 #if !defined(LBAL_LIBCPP26_COPYABLE_FUNCTION)
   #if __cpp_lib_copyable_function >= 202306L
@@ -1152,6 +1177,12 @@
     #define LBAL_LIBCPP26_STRING_VIEW_CONCAT __cpp_lib_string_view
   #endif
 #endif  //  LBAL_LIBCPP26_STRING_VIEW_CONCAT
+
+#if !defined(LBAL_LIBCPP26_STRUCTURAL_TYPES)
+  #if __cpp_lib_structural_types >= 202611L
+    #define LBAL_LIBCPP26_STRUCTURAL_TYPES __cpp_lib_structural_types
+  #endif
+#endif  //  LBAL_LIBCPP26_STRUCTURAL_TYPES
 
 #if !defined(LBAL_LIBCPP26_SUBMDSPAN)
   #if __cpp_lib_submdspan >= 202306L

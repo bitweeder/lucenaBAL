@@ -11,8 +11,10 @@
   Hard false-positive probe for `LBAL_LIBCPP26_EXCEPTION_PTR_CAST_CONSTEXPR`,
   from P3748R0. It only needs to compile; see `lbalFalsePositiveTest.cpp`.
 
-  SEEME: written from the paper; not yet compiled against a library that
-  reports this feature.
+  SEEME: checked against gcc 16 with libstdc++ 16. It also needs the
+  compiler’s `constexpr` exceptions (P3068R6), since the exception object is
+  made at compile time; libstdc++ reports the token without them, which is
+  fixed up in `lbalStandardLibraryLibStdCppPostInitialization.hpp`.
 
 ------------------------------------------------------------------------------*/
 

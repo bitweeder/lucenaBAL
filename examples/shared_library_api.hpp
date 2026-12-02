@@ -35,6 +35,7 @@
 //	Decorators without `EXPORT`/`IMPORT` variants mean the same thing on both
 //	sides, so they can be used directly or aliased unconditionally.
 #define MYLIB_VIS_INLINE_FUNC LBAL_VIS_INLINE_FUNC
+
 //! [project-decorators]
 
 //! [decorated-api]
@@ -59,8 +60,9 @@ MYLIB_VIS_FUNC int library_version();
 //	replacement; whether the library’s own calls do depends on the platform.
 MYLIB_VIS_OVERLOADABLE_FUNC const char* greeting();
 
-//	A small helper that stays in the header and isn’t exported.
-MYLIB_VIS_INLINE_FUNC inline int
+//	A small helper that stays in the header and isn’t exported. The decorator
+//	supplies `inline` itself, so the declaration doesn’t repeat it.
+MYLIB_VIS_INLINE_FUNC int
 doubled(int value) {
   return value * 2;
 }

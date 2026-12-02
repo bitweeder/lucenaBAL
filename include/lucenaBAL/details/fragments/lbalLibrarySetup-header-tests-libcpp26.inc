@@ -29,6 +29,25 @@ LBAL_CPP_WARNING(
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE
 
+#if LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS
+  #if LBAL_HAS_HEADER_ALGORITHM != 1                                           \
+      || LBAL_HAS_HEADER_DEQUE != 1                                            \
+      || LBAL_HAS_HEADER_FORWARD_LIST != 1                                     \
+      || LBAL_HAS_HEADER_LIST != 1                                             \
+      || LBAL_HAS_HEADER_MEMORY != 1                                           \
+      || LBAL_HAS_HEADER_RANGES != 1                                           \
+      || LBAL_HAS_HEADER_STRING != 1                                           \
+      || LBAL_HAS_HEADER_VECTOR != 1
+    #undef LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS
+    #define LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS: "
+    "at least one of {<algorithm>, <deque>, <forward_list>, <list>, <memory>, "
+    "<ranges>, <string>, <vector>} not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS
+
 #if LBAL_LIBCPP26_ALIGNED_ACCESSOR
   #if LBAL_HAS_HEADER_MDSPAN != 1
     #undef LBAL_LIBCPP26_ALIGNED_ACCESSOR
@@ -38,6 +57,17 @@ LBAL_CPP_WARNING(
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_ALIGNED_ACCESSOR
+
+#if LBAL_LIBCPP26_APPLY_REFLECTION
+  #if LBAL_HAS_HEADER_TUPLE != 1 || LBAL_HAS_HEADER_TYPE_TRAITS != 1
+    #undef LBAL_LIBCPP26_APPLY_REFLECTION
+    #define LBAL_LIBCPP26_APPLY_REFLECTION 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP26_APPLY_REFLECTION: at least one of "
+    "{<tuple>, <type_traits>} not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP26_APPLY_REFLECTION
 
 #if LBAL_LIBCPP26_APPLY_RESULT
   #if LBAL_HAS_HEADER_TUPLE != 1 || LBAL_HAS_HEADER_TYPE_TRAITS != 1
@@ -156,23 +186,22 @@ LBAL_CPP_WARNING(
 #endif    //  LBAL_LIBCPP26_CHRONO_HASHING
 
 #if LBAL_LIBCPP26_CONSTANT_WRAPPER
-  #if LBAL_HAS_HEADER_TYPE_TRAITS != 1 || LBAL_HAS_HEADER_UTILITY != 1
+  #if LBAL_HAS_HEADER_UTILITY != 1
     #undef LBAL_LIBCPP26_CONSTANT_WRAPPER
     #define LBAL_LIBCPP26_CONSTANT_WRAPPER 0
 LBAL_CPP_WARNING(
-    "Unable to validate LBAL_LIBCPP26_CONSTANT_WRAPPER: at least one of "
-    "{<type_traits>, <utility>} not found"
+    "Unable to validate LBAL_LIBCPP26_CONSTANT_WRAPPER: <utility> not found"
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_CONSTANT_WRAPPER
 
 #if LBAL_LIBCPP26_CONSTANT_WRAPPER_UNWRAP_ON_CALL
-  #if LBAL_HAS_HEADER_TYPE_TRAITS != 1 || LBAL_HAS_HEADER_UTILITY != 1
+  #if LBAL_HAS_HEADER_UTILITY != 1
     #undef LBAL_LIBCPP26_CONSTANT_WRAPPER_UNWRAP_ON_CALL
     #define LBAL_LIBCPP26_CONSTANT_WRAPPER_UNWRAP_ON_CALL 0
 LBAL_CPP_WARNING(
-    "Unable to validate LBAL_LIBCPP26_CONSTANT_WRAPPER_UNWRAP_ON_CALL: at "
-    "least one of {<type_traits>, <utility>} not found"
+    "Unable to validate LBAL_LIBCPP26_CONSTANT_WRAPPER_UNWRAP_ON_CALL: "
+    "<utility> not found"
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_CONSTANT_WRAPPER_UNWRAP_ON_CALL
@@ -397,6 +426,17 @@ LBAL_CPP_WARNING(
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_CONSTEXPR_STACK
 
+#if LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING
+  #if LBAL_HAS_HEADER_STRING != 1
+    #undef LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING
+    #define LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING: <string> not "
+    "found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP26_CONSTEXPR_STRING_TO_STRING
+
 #if LBAL_LIBCPP26_CONSTEXPR_UNORDERED_MAP
   #if LBAL_HAS_HEADER_UNORDERED_MAP != 1
     #undef LBAL_LIBCPP26_CONSTEXPR_UNORDERED_MAP
@@ -458,6 +498,17 @@ LBAL_CPP_WARNING(
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_CONTRACTS
+
+#if LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+  #if LBAL_HAS_HEADER_CONTRACTS != 1
+    #undef LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
+    #define LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED: <contracts> "
+    "not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP26_CONTRACTS_ALWAYS_ENFORCED
 
 #if LBAL_LIBCPP26_COPYABLE_FUNCTION
   #if LBAL_HAS_HEADER_FUNCTIONAL != 1
@@ -1934,6 +1985,21 @@ LBAL_CPP_WARNING(
 )
   #endif  //  LBAL_HAS_HEADER_ test
 #endif    //  LBAL_LIBCPP26_STRING_VIEW_CONCAT
+
+#if LBAL_LIBCPP26_STRUCTURAL_TYPES
+  #if LBAL_HAS_HEADER_OPTIONAL != 1                                            \
+      || LBAL_HAS_HEADER_SPAN != 1                                             \
+      || LBAL_HAS_HEADER_STRING_VIEW != 1                                      \
+      || LBAL_HAS_HEADER_TUPLE != 1                                            \
+      || LBAL_HAS_HEADER_VARIANT != 1
+    #undef LBAL_LIBCPP26_STRUCTURAL_TYPES
+    #define LBAL_LIBCPP26_STRUCTURAL_TYPES 0
+LBAL_CPP_WARNING(
+    "Unable to validate LBAL_LIBCPP26_STRUCTURAL_TYPES: at least one of "
+    "{<optional>, <span>, <string_view>, <tuple>, <variant>} not found"
+)
+  #endif  //  LBAL_HAS_HEADER_ test
+#endif    //  LBAL_LIBCPP26_STRUCTURAL_TYPES
 
 #if LBAL_LIBCPP26_SUBMDSPAN
   #if LBAL_HAS_HEADER_MDSPAN != 1

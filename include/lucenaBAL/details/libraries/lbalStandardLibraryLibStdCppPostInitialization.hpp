@@ -487,26 +487,23 @@
     #endif
   #endif
 
-  //	SEEME libstdc++ ships these in C++26 without defining their SD-6
-  //	macros: `<stdbit.h>` and `<stdckdint.h>` (P3370R1), listed in the GCC 15
-  //	release notes, and `ranges::find_last` with a braced value (P3217R0),
-  //	while `__cpp_lib_algorithm_default_value_type` stays at P2248R8’s
-  //	`202403L`. The headers are also in Ubuntu’s libstdc++ 14 (dated
+  //	SEEME libstdc++ ships `<stdbit.h>` and `<stdckdint.h>` (P3370R1) in
+  //	C++26 without defining their SD-6 macros; they’re listed in the GCC 15
+  //	release notes. The headers are also in Ubuntu’s libstdc++ 14 (dated
   //	2026-03-16), though no GCC 14 release note mentions them, so they’re set
-  //	from 14 wherever `__has_include` finds them; P3217R0 is checked against
-  //	15 (14 fails its probe).
+  //	from 14 wherever `__has_include` finds them.
+  //
+  //	libstdc++ 15 also has `ranges::find_last` with a braced value (P3217R0)
+  //	while reporting `__cpp_lib_algorithm_default_value_type` as P2248R8’s
+  //	`202403L`, but not the `uninitialized_fill` default (P3787R2), which
+  //	shares `LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE_ADJOINTS` with it; 16
+  //	has both and reports `202603L`. So no fixup is needed there.
   #if (LBAL_GCC_VERSION >= 140000) && (LBAL_cpp_version > LBAL_CPP23_VERSION)
     #if !defined(LBAL_LIBCPP26_STDBIT_H) && __has_include(<stdbit.h>)
       #define LBAL_LIBCPP26_STDBIT_H 202603L
     #endif
     #if !defined(LBAL_LIBCPP26_STDCKDINT_H) && __has_include(<stdckdint.h>)
       #define LBAL_LIBCPP26_STDCKDINT_H 202603L
-    #endif
-  #endif
-
-  #if (LBAL_GCC_VERSION >= 150000) && (LBAL_cpp_version > LBAL_CPP23_VERSION)
-    #if !defined(LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE)
-      #define LBAL_LIBCPP26_ALGORITHM_DEFAULT_VALUE_TYPE 202603L
     #endif
   #endif
 
@@ -525,6 +522,49 @@
       && LBAL_LIBCPP26_FORMAT_TYPE_CHECK
     #undef LBAL_LIBCPP26_FORMAT_TYPE_CHECK
     #define LBAL_LIBCPP26_FORMAT_TYPE_CHECK 0
+  #endif
+
+  //	SEEME libstdc++ 16’s `submdspan` calls `static_extent` through a
+  //	reference parameter inside `if constexpr`, which needs P2280R4 (unknown
+  //	references in constant expressions); clang implements it from 20, so
+  //	every `submdspan` call fails to compile with clang 19 and older. Checked
+  //	against clang 19–22 with libstdc++ 16. The padded layouts themselves
+  //	work, but P2642R6 also covers slicing them, so `SUBMDSPAN_PADDED` goes
+  //	too.
+  #if LBAL_TARGET_COMPILER_VANILLA_CLANG && (__clang_major__ < 20)
+    #if LBAL_LIBCPP26_SUBMDSPAN
+      #undef LBAL_LIBCPP26_SUBMDSPAN
+      #define LBAL_LIBCPP26_SUBMDSPAN 0
+    #endif
+    #if LBAL_LIBCPP26_SUBMDSPAN_FIX
+      #undef LBAL_LIBCPP26_SUBMDSPAN_FIX
+      #define LBAL_LIBCPP26_SUBMDSPAN_FIX 0
+    #endif
+    #if LBAL_LIBCPP26_SUBMDSPAN_FUTURE_PROOF
+      #undef LBAL_LIBCPP26_SUBMDSPAN_FUTURE_PROOF
+      #define LBAL_LIBCPP26_SUBMDSPAN_FUTURE_PROOF 0
+    #endif
+    #if LBAL_LIBCPP26_SUBMDSPAN_PADDED
+      #undef LBAL_LIBCPP26_SUBMDSPAN_PADDED
+      #define LBAL_LIBCPP26_SUBMDSPAN_PADDED 0
+    #endif
+    #if LBAL_LIBCPP26_SUBMDSPAN_UPDATE
+      #undef LBAL_LIBCPP26_SUBMDSPAN_UPDATE
+      #define LBAL_LIBCPP26_SUBMDSPAN_UPDATE 0
+    #endif
+  #endif
+
+  //	SEEME libstdc++ 16 reports `__cpp_lib_exception_ptr_cast` as `202506L`
+  //	whatever the compiler, but at compile time its `exception_ptr_cast`
+  //	rethrows the exception and catches it, and `make_exception_ptr` needs a
+  //	`constexpr` exception object. Both need the compiler’s P3068R6
+  //	(`__cpp_constexpr_exceptions`), which gcc 16 has and clang 22 doesn’t,
+  //	so P3748R0 is only usable with it. The compiler’s macro decides, not the
+  //	library version.
+  #if !LBAL_CPP26_CONSTEXPR_EXCEPTIONS                                         \
+      && LBAL_LIBCPP26_EXCEPTION_PTR_CAST_CONSTEXPR
+    #undef LBAL_LIBCPP26_EXCEPTION_PTR_CAST_CONSTEXPR
+    #define LBAL_LIBCPP26_EXCEPTION_PTR_CAST_CONSTEXPR 0
   #endif
 
   //	SEEME libstdc++’s `std::complex<float>`, `<double>` and `<long double>`
