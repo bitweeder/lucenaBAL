@@ -52,6 +52,24 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 
 FetchContent_MakeAvailable(googletest)
 
+# GoogleTest’s targets pass `cxx_std_17` on to their users. With MSVC-style
+# front ends (MSVC and clang-cl), CMake turns that into `/std:c++17` (MSVC’s
+# default mode is C++14), while the `lucenaBAL` interface adds
+# `/std:c++latest`, which CMake can’t express as a standard and so can’t merge
+# with it: `lbalTest` would get both (warning D9025). Every target here that
+# uses GoogleTest chooses its own mode, either from `lucenaBAL` or from
+# `CXX_STANDARD`, so the propagated requirement isn’t needed. GoogleTest itself
+# still builds at C++17, from its own `COMPILE_FEATURES`.
+if (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+	foreach (LBAL_gtest_target IN ITEMS gtest gtest_main gmock gmock_main)
+		if (TARGET ${LBAL_gtest_target})
+			set_property (
+				TARGET ${LBAL_gtest_target} PROPERTY INTERFACE_COMPILE_FEATURES ""
+			)
+		endif ()
+	endforeach ()
+endif ()
+
 
 #[[#############################################################################
   set up targets
