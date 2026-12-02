@@ -14,6 +14,11 @@
 # publishes nothing but logs (failing tests’ logs are uploaded as artifacts):
 # no package, no release, and no docs, since `doxygen.yml` only runs for
 # `main`.
+#
+# A branch that differs from `main` only in documentation skips the matrix
+# (see `changes.yml`). `CI Result` is the one check to require: it passes when
+# the matrix passed or was skipped that way. Run the workflow by hand
+# (`workflow_dispatch`) to force the matrix.
 
 name: Develop
 
@@ -26,6 +31,7 @@ on:
       # and `*` doesn't match `/`, so the prefix is a single segment.
       - "develop**"
       - "*/develop**"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,9 +42,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/ci-matrix.yml
     with:
       standards: "17;20;23;latest"
+
+  # The check for branch protection to require. It always reports: failed or
+  # cancelled jobs fail it, and skipped ones (docs-only changes) pass.
+  result:
+    name: CI Result
+    if: always()
+    needs: [changes, build]
+    runs-on: ubuntu-26.04
+
+    steps:
+    - name: Check Jobs
+      env:
+        NEEDS: ${{ toJSON(needs) }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"${NEEDS}"
+        jq -e '.changes.result == "success"
+          and ([.[].result] | all(. == "success" or . == "skipped"))' \
+          <<<"${NEEDS}" > /dev/null
 
 ...

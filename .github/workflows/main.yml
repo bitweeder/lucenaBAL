@@ -15,6 +15,10 @@
 # draft release holding the package; GitHub adds the source bundles itself.
 # Tags normally come from `release.yml`; `version.yml` bumps the version after
 # each merge.
+#
+# A push to `main` that changes only documentation skips the matrix and the
+# package (see `changes.yml`); tags never do. `CI Result` is the one check to
+# require. Run the workflow by hand (`workflow_dispatch`) to force everything.
 # Branches starting with `develop` use `develop.yml` instead; other branches
 # run no CI.
 
@@ -26,6 +30,7 @@ on:
       - main
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -38,13 +43,20 @@ concurrency:
   cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/ci-matrix.yml
 
   # The distributable package, made once. Before uploading it, build the
   # `tests/install` client against the unpacked archive, as a user would.
   package:
     name: Package
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04
 
     steps:
@@ -108,6 +120,26 @@ jobs:
           build/lucenaBAL-*.tar.xz
           build/lucenaBAL-*.zip
         if-no-files-found: error
+
+  # The check for branch protection to require. It always reports: failed or
+  # cancelled jobs fail it, and skipped ones (docs-only changes) pass.
+  result:
+    name: CI Result
+    if: always()
+    needs: [changes, build, package]
+    runs-on: ubuntu-26.04
+
+    steps:
+    - name: Check Jobs
+      env:
+        NEEDS: ${{ toJSON(needs) }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"${NEEDS}"
+        jq -e '.changes.result == "success"
+          and ([.[].result] | all(. == "success" or . == "skipped"))' \
+          <<<"${NEEDS}" > /dev/null
 
   # On a `v*` tag, create a draft release holding the package.
   release:

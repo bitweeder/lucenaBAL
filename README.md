@@ -185,7 +185,7 @@ Please note that this project is released with a Contributor Code of Conduct, do
 
 We use [SemVer](https://semver.org/) for versioning. For the versions available, see the [tags on this repository](https://github.com/bitweeder/lucenaBAL/tags).
 
-The version is kept in `tools/cmake/lbalVersion.cmake` and in the generated `include/lucenaBAL/details/lbalGenerated.hpp`, and CI keeps both current: merging a pull request into `main` bumps the patch number (or the minor or major number, with a `version:minor` or `version:major` label; `version:none` skips it), and releases are cut with the manual **Release** workflow, which sets the version, tags the commit and starts the build of the draft release. To change the version locally, run `cmake -DLBAL_BUMP=patch -P tools/cmake/lbalSetVersion.cmake` (or `minor`, `major`, or `-DLBAL_VERSION=X.Y.Z`).
+The version is kept in `tools/cmake/lbalVersion.cmake` and in the generated `include/lucenaBAL/details/lbalGenerated.hpp`, and CI keeps both current: merging a pull request into `main` bumps the patch number (or the minor or major number, with a `version:minor` or `version:major` label; `version:none` skips it, as does a change only to documentation), and releases are cut with the manual **Release** workflow, which sets the version, tags the commit and starts the build of the draft release. To change the version locally, run `cmake -DLBAL_BUMP=patch -P tools/cmake/lbalSetVersion.cmake` (or `minor`, `major`, or `-DLBAL_VERSION=X.Y.Z`).
 
 ### Breaking changes in 3.0:
 
