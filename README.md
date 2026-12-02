@@ -100,6 +100,13 @@ If you link against the CMake target (`lucenaBAL::lucenaBAL`), the target platfo
 
 The lucenaBAL headers require compiler support for C++11 or later. By default, the CMake target assumes C++26 (`cxx_std_26`, or `/std:c++latest` under MSVC); building the tests requires a minimum of C++17. The library has been tested with many versions of **gcc**, **Microsoft Visual Studio**, **Xcode**, and **llvm/clang** (including clang-cl), both with the compilers’ bundled Standard Library implementations, as well as with others. Support for pre-C++17 compilers should be considered spotty, and generally we only actively maintain compatibility with the 2 most recent major macOS family versions when it comes to Xcode.
 
+We regularly test only with these toolchains or newer:
+- **Clang** 21 and **Apple Clang** 21 (Xcode)
+- **gcc** 14
+- **Microsoft Visual Studio** 2026 (MSVC 14.50, `_MSC_VER` 1950)
+
+Older releases may well work, and the library still contains fixups for many of them, but those fixups are best-effort and aren’t regularly checked.
+
 ## Building, Installing, and Testing
 
 The project uses **CMake** as its base build system. Originally, hand-built project files for a number of different IDEs were used, but they were dependent on a particular folder hierarchy and also didn’t lend themselves very well to automation.

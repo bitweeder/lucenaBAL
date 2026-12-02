@@ -497,9 +497,13 @@
   //	macros from 20; its status pages (`Cxx20Papers.csv`, `Cxx2cPapers.csv`
   //	on `release/20.x`) say so. P0020R6 (floating-point atomics, libc++ 18),
   //	P1020R1 and P1973R1 (`make_shared_for_overwrite` and friends, 16),
-  //	P2231R1 (`constexpr` `optional` and `variant`, 19) and, in C++26,
-  //	P2637R3 (member `visit` of `variant`, 19). libc++ 19 reports
-  //	`__cpp_lib_optional` as `202110L` in C++23, which covers P2231R1 there.
+  //	P2231R1 (`constexpr` `optional` and `variant`, 19), and in C++23,
+  //	P1206R7 (the containers’ range constructors and members, 17). In C++26,
+  //	P2637R3 (member `visit`): `variant`’s is done in 18, and the status page
+  //	lists the paper as partial there only because `basic_format_arg`’s isn’t,
+  //	which the token doesn’t cover. libc++ 19 reports `__cpp_lib_optional` as
+  //	`202110L` in C++23, which covers P2231R1 there. Checked against libc++
+  //	17–20.
   #if (LBAL_cpp_version > LBAL_CPP17_VERSION) && (_LIBCPP_VERSION < 200000)
     #if (_LIBCPP_VERSION >= 180000)                                            \
         && !defined(LBAL_LIBCPP20_ATOMIC_FLOAT)                                \
@@ -518,11 +522,18 @@
       #if !defined(LBAL_LIBCPP23_VARIANT_CONSTEXPR) && __has_include(<variant>)
         #define LBAL_LIBCPP23_VARIANT_CONSTEXPR 202106L
       #endif
-      #if (LBAL_cpp_version > LBAL_CPP23_VERSION)                              \
-          && !defined(LBAL_LIBCPP26_VARIANT_VISITOR)                           \
-          && __has_include(<variant>)
-        #define LBAL_LIBCPP26_VARIANT_VISITOR 202306L
-      #endif
+    #endif
+    #if (_LIBCPP_VERSION >= 170000)                                            \
+        && (LBAL_cpp_version > LBAL_CPP20_VERSION)                             \
+        && !defined(LBAL_LIBCPP23_CONTAINERS_RANGES)                           \
+        && __has_include(<vector>)
+      #define LBAL_LIBCPP23_CONTAINERS_RANGES 202202L
+    #endif
+    #if (_LIBCPP_VERSION >= 180000)                                            \
+        && (LBAL_cpp_version > LBAL_CPP23_VERSION)                             \
+        && !defined(LBAL_LIBCPP26_VARIANT_VISITOR)                             \
+        && __has_include(<variant>)
+      #define LBAL_LIBCPP26_VARIANT_VISITOR 202306L
     #endif
   #endif
 

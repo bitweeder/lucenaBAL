@@ -206,6 +206,25 @@
     #define LBAL_CPP23_EXPLICIT_THIS_PARAMETER 202110L
   #endif
 
+  //	SEEME clang implements these C++23 features before predefining their
+  //	SD-6 values. P2266R3 (simpler implicit move) is listed as “Clang 13” on
+  //	clang’s C++ status page, but `__cpp_implicit_move` stays at P1825R0’s
+  //	`202011L` until clang 19; P0849R8 (`auto(x)`) is listed as “Clang 15”,
+  //	but `__cpp_auto_cast` is only predefined from clang 18. Both probes pass
+  //	with clang 17 and 18. The Apple clang releases concerned are below the
+  //	supported floor (Apple clang 21), so they aren’t mapped in the AppleClang
+  //	header.
+  #if (LBAL_cpp_version > LBAL_CPP20_VERSION)
+    #if (__clang_major__ >= 13) && (LBAL_CPP23_IMPLICIT_MOVE < 202207L)
+      #undef LBAL_CPP23_IMPLICIT_MOVE
+      #define LBAL_CPP23_IMPLICIT_MOVE 202207L
+    #endif
+    #if (__clang_major__ >= 15) && !LBAL_CPP23_AUTO_CAST
+      #undef LBAL_CPP23_AUTO_CAST
+      #define LBAL_CPP23_AUTO_CAST 202110L
+    #endif
+  #endif
+
   //	SEEME clang implements these C++26 features without predefining their
   //	SD-6 macros. P2963R3 (ordering of constraints involving fold
   //	expressions) is listed as “Clang 19” on clang’s C++ status page, but

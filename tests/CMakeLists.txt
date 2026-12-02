@@ -335,13 +335,12 @@ if (LBAL_RUN_FALSE_POSITIVE_TESTS OR LBAL_RUN_FALSE_NEGATIVE_TESTS)
 	function (lbal_probe_options LBAL_out_var LBAL_std)
 		set (LBAL_options)
 
+		# The language mode comes from `CXX_STANDARD`; nothing is added for
+		# it here. CMake maps each mode to MSVC’s own option (`/std:c++latest`
+		# for C++23 before CMake knew `/std:c++23`), and an explicit
+		# `/std:c++latest` on top would override a newer CMake’s
+		# `/std:c++23` (warning D9025) and test the wrong mode.
 		if (MSVC)
-			# Real MSVC only: CMake already sets clang-cl’s mode, and clang-cl
-			# reports an unused `/std:c++latest`, which `-Werror` makes an error.
-			if ((LBAL_std GREATER 20) AND (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"))
-				list (APPEND LBAL_options /std:c++latest)
-			endif ()
-
 			# Sources are UTF-8; without `/utf-8`, MSVC reads them in the system
 			# code page, which breaks probes with non-ASCII literals.
 			list (APPEND LBAL_options /Zc:__cplusplus /utf-8)
@@ -360,11 +359,15 @@ if (LBAL_RUN_FALSE_POSITIVE_TESTS OR LBAL_RUN_FALSE_NEGATIVE_TESTS)
 					$<TARGET_PROPERTY:lucenaBAL,INTERFACE_INCLUDE_DIRECTORIES>
 		)
 
+		# The probes use Standard functions the Microsoft CRT deprecates in
+		# favor of its `_s` variants (`tmpfile`, for `std::print` to a
+		# `FILE*`).
 		target_compile_definitions (
 			${LBAL_target}
 				PRIVATE
 					$<TARGET_PROPERTY:lucenaBAL,INTERFACE_COMPILE_DEFINITIONS>
 					LBAL_CONFIG_unit=1
+					$<$<PLATFORM_ID:Windows>:_CRT_SECURE_NO_WARNINGS>
 		)
 
 		set_target_properties (

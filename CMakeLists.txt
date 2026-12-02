@@ -471,6 +471,14 @@ install (
     subdirectories
 #]]
 
+# Nothing here uses C++ modules, so the tests and examples don’t scan for them.
+# With scanning on, CMake’s Ninja generator runs a dependency scan for every
+# source and, with toolchains that support `import std`, can build the
+# Standard Library’s module for targets that don’t use it (clang-cl warns
+# about its `std.ixx` hundreds of times). This only affects lucenaBAL’s own
+# targets; nothing about it is exported.
+set (CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
 if (${BUILD_TESTING})
   add_subdirectory (tests)
   # The documented examples, built and run as tests so they keep working.
