@@ -13,6 +13,8 @@
 # the install tree (headers, CMake package files and the license) as a
 # `.tar.xz` and a `.zip`, from a build without tests. A `v*` tag also creates a
 # draft release holding the package; GitHub adds the source bundles itself.
+# Tags normally come from `release.yml`; `version.yml` bumps the version after
+# each merge.
 # Branches starting with `develop` use `develop.yml` instead; other branches
 # run no CI.
 
@@ -27,6 +29,13 @@ on:
 
 permissions:
   contents: read
+
+# A merge into `main` is followed within a minute by `version.yml`'s bump
+# commit, so a newer push to `main` cancels the run still going for the older
+# one. Tag runs are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
   build:
@@ -53,6 +62,26 @@ jobs:
 
     - name: Configure
       run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+
+    # Configure regenerates the tracked `lbalGenerated.hpp`, so a difference
+    # means the commit's header doesn't match `tools/cmake/lbalVersion.cmake`.
+    # On a tag, the version must also be the tag's, or the package and the
+    # release would be mislabeled; `release.yml` makes tags that match.
+    - name: Check Version
+      env:
+        REF_TYPE: ${{ github.ref_type }}
+        REF_NAME: ${{ github.ref_name }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        git diff --exit-code -- include/lucenaBAL/details/lbalGenerated.hpp \
+        || { echo "::error::lbalGenerated.hpp doesn't match lbalVersion.cmake"; exit 1; }
+        version="$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' build/CMakeCache.txt)"
+        echo "Version: ${version}"
+        if [ "${REF_TYPE}" = "tag" ] && [ "v${version}" != "${REF_NAME}" ]; then
+          echo "::error::Tag ${REF_NAME} doesn't match the source's version ${version}"
+          exit 1
+        fi
 
     - name: Pack
       working-directory: build
@@ -105,7 +134,7 @@ jobs:
         gh release create "${GITHUB_REF_NAME}" \
           --draft \
           --verify-tag \
-          --title "Release ${GITHUB_REF_NAME}" \
+          --title "${GITHUB_REF_NAME}" \
           ./package/lucenaBAL-*.tar.xz \
           ./package/lucenaBAL-*.zip
 
