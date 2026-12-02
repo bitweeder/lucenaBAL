@@ -207,7 +207,13 @@ set (CMAKE_VISIBILITY_INLINES_HIDDEN 1)
 # to invoke explicit workarounds that don’t have a fully equivalent effect. All
 # that said, we, we set the global values here, anyway, as a clear declaration
 # of intent.
-if(NOT "${CMAKE_CXX_STANDARD}")
+#
+# MSVC-style front ends (MSVC and clang-cl) are left alone: the `lucenaBAL`
+# interface gives them `/std:c++latest`, and a CMake that has no C++26 mode for
+# MSVC would turn this default into `/std:c++23`, which `/std:c++latest` then
+# overrides (warning D9025).
+if(NOT "${CMAKE_CXX_STANDARD}"
+		AND NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
 	set(CMAKE_CXX_STANDARD 26)
 endif()
 

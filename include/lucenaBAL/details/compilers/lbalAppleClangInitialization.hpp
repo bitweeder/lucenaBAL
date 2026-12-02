@@ -303,7 +303,7 @@
 //	The first definition is a fallback if it turns out I’ve misunderstood the
 //	requirements on general inline functions.
 //	#define LBAL_VIS_INLINE_FUNC LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC
-  #define LBAL_VIS_INLINE_FUNC __attribute__((__visibility__("hidden")))
+  #define LBAL_VIS_INLINE_FUNC inline __attribute__((__visibility__("hidden")))
 
   //	SEEME - bitweeder
   //	Using the internal_linkage attribute is equivalent to using the static
@@ -314,10 +314,10 @@
   //	<https://reviews.llvm.org/D49240?id=155185> for details.
   #if __has_attribute(internal_linkage)
     #define LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC                               \
-      __attribute__((__visibility__("hidden"), internal_linkage))
+      inline __attribute__((__visibility__("hidden"), internal_linkage))
   #else
     #define LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC                               \
-      __attribute__((__visibility__("hidden"), __always_inline__))
+      inline __attribute__((__visibility__("hidden"), __always_inline__))
   #endif
 
   #define LBAL_VIS_OVERLOADABLE_FUNC_EXPORT                                    \

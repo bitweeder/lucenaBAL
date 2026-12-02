@@ -188,6 +188,7 @@ We use [SemVer](https://semver.org/) for versioning. For the versions available,
 ### Breaking changes in 3.0:
 
 - lucenaBAL no longer defines `WIN32_LEAN_AND_MEAN` or `NOMINMAX` on Windows. It never includes `<windows.h>` itself, so these only ever affected client code, and only when `<windows.h>` was included after lucenaBAL. If you relied on them, define them in your build flags (e.g. `target_compile_definitions(… PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)`) so every translation unit sees the same `<windows.h>`.
+- `LBAL_VIS_INLINE_FUNC` and `LBAL_VIS_INLINE_TEMPLATE_MEMBER_FUNC` now include `inline` themselves (`__forceinline` with MSVC and clang-cl, as before), so they work the same way on every platform. Remove your own `inline` from declarations that use them: writing it twice is an error with gcc and a warning elsewhere. Explicit instantiations can’t be `inline`, so decorate those with `LBAL_VIS_HIDDEN` instead.
 - Pre-release token names for C++26 and older have all been removed; only “C++2d” remains as a stand-in for C++29 until that Standard is further along.
 - Relatedly, tokens for experimental features that are now in published Standards, deprecated and removed tokens prior to C++23, and renamed tokens have all been removed from lucenaBAL. They’re still tracked and can be re-added as internal values (i.e., not in published docs) if there’s a need, but a review of published sources suggested there wouldn’t be an issue.
 
