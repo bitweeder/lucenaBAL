@@ -274,10 +274,10 @@
   minimize repercussions and keep things simple.
 
   @remarks (SEEME - bitweeder) Because alterations to this are effectively
-  viral, it is strongly recommended to only change this globally, and to be
-  very through about it. It is even better to not change it at all, and instead
-  provide new implementation file with appropriate special cases to avoid nasty
-  surprises if some tool in the chain has a different value for this setting.
+  viral, it is strongly recommended to only change this globally. It is even
+  better to not change it at all, and instead provide a new implementation file
+  with appropriate special cases to avoid nasty surprises if some client
+  library in the build chain has a different value for this setting.
 
   @ref fallback_feature_example.cpp
 */

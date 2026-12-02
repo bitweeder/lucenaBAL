@@ -16,6 +16,12 @@
 //	This file MUST be included first.
 #include <lucenaBAL/lbalConfig.hpp>
 
+//  templates
+template <typename T>
+T someTemplate1(T a) {
+    return a;
+}
+
 //  declarations
 int someFunction1(
     std::string input_1,
