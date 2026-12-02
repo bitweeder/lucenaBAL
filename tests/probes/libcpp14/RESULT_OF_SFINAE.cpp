@@ -24,6 +24,17 @@
   //	std
   #include <type_traits>
 
+  //	`std::result_of` is deprecated from C++17, and the libraries say so
+  //	(the MSVC STL’s STL4014, for one); the warning is about the facility
+  //	this probe exists to check, not about its support.
+  #if defined(__GNUC__) || defined(__clang__)
+    #pragma GCC diagnostic push
+    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  #elif defined(_MSC_VER)
+    #pragma warning(push)
+    #pragma warning(disable : 4996)
+  #endif
+
 namespace lbal_fp {
 
 template <class F, class = void>
@@ -40,4 +51,10 @@ static_assert(std::is_same_v<std::result_of<int (*(int))(int)>::type, int>);
 static_assert(!has_result_type<int(int)>::value);
 
 }  // namespace lbal_fp
+
+  #if defined(__GNUC__) || defined(__clang__)
+    #pragma GCC diagnostic pop
+  #elif defined(_MSC_VER)
+    #pragma warning(pop)
+  #endif
 #endif
