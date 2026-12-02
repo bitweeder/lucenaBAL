@@ -6,12 +6,12 @@ The purpose of the Lucena Build Abstraction Library (**lucenaBAL**) is to provid
 
 **lucenaBAL** is _not_ a build system; when deployed, it’s just a C++ header library which can be managed by CMake. This repo additionally includes a substantial number of buildable tests and associated scripts, but none of that is needed at build-time unless you’re modifying the library or validating against a particular build environment.
 
-We don’t track every accepted proposal to the Standard—as represented by [WG21 papers](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/)—but rather mostly only those that have been assigned an [SD-6 token value](https://isocpp.org/std/standing-documents/sd-6-sg10-feature-test-recommendations) (i.e., features which will ultimately appear in the Standard under `tab:cpp.predefined.ft`, `tab:cpp.cond.ha`, or `version.syn`). There are some exceptions:
+We don’t track every accepted proposal to the Standard—as represented by [WG21 papers](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/)—but rather mostly only those that have been assigned [SD-6 token values](https://isocpp.org/std/standing-documents/sd-6-sg10-feature-test-recommendations) (i.e., features which will ultimately appear in the Standard under `tab:cpp.predefined.ft`, `tab:cpp.cond.ha`, or `version.syn`). There are some exceptions:
 - Features that probably _should_ have official tokens.
 - Meta-features that bundle related tokens together—typically Language+Library—when they are useless without each other; these will still have per-component tokens.
-- Proxy tokens representing partial implementation of a given feature when that implementation is useful on its own and the token would represent the shipping state of a major compiler or Standard library implementation.
+- Proxy tokens representing the partial implementation of a given feature when that implementation is useful on its own and the token would represent the shipping state of a major compiler or Standard library implementation.
 
-In addition to the feature detection tokens, there are a number of decorator symbols and preprocessor functions defined which provide abstractions around common concepts that are useful, e.g., ABI control.
+In addition to the feature detection tokens, there are a number of decorator symbols and preprocessor functions defined which provide abstractions of common concepts that are useful, e.g., ABI control.
 
 Note that token definitions only reflect the build environment as it exists at build-time, including as a result of specific arguments passed to the compiler, etc. In other words, they do not represent _what might be possible_, only _what is going to work right now_.
 
