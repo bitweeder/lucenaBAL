@@ -42,6 +42,4 @@ Xcode/**/*.mode2v3
 Xcode/**/*.pbxuser
 xcuserdata/
 
-# Generated code
-/include/lucenaBAL/lbalGenerated.hpp
 HANDOFF.md

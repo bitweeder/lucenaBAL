@@ -1,0 +1,133 @@
+# Lucena Build Abstraction Library
+# “version.yml”
+# Copyright © 2026 Lucena
+# All Rights Reserved
+#
+# This file is distributed under the University of Illinois Open Source
+# License. See LICENSE.md for details.
+#
+# Bumps lucenaBAL’s version when a pull request is merged into `main`, and
+# commits it with the regenerated `lbalGenerated.hpp`. The patch number goes
+# up unless the pull request has one of these labels:
+#   version:major   bump the major version
+#   version:minor   bump the minor version
+#   version:none    leave the version alone
+# A merge that changes only documentation (as `tools/ci/lbalDocsOnly.sh`
+# defines it) leaves the version alone too. Releases set their version through
+# `release.yml` instead.
+#
+# It runs on `pull_request_target`, so it has write access even for pull
+# requests from forks. That’s safe only because it checks out `main`, never
+# the pull request’s code, and reads nothing from the pull request but its
+# number, labels and commit hashes; keep it that way. Triggering on merges rather than pushes
+# also means its own commits, and `release.yml`’s, don’t bump again.
+#
+# It pushes with a GitHub App token (secrets `LBAL_RELEASE_APP_CLIENT_ID` and
+# `LBAL_RELEASE_APP_PRIVATE_KEY`). The App must be allowed to bypass `main`’s
+# protection; its pushes also start `main.yml`, unlike `GITHUB_TOKEN`’s.
+
+name: Version
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches:
+      - main
+
+permissions: {}
+
+# Shared with `release.yml`, so only one of them changes the version at a time;
+# queued, not cancelled, so back-to-back merges each get their bump.
+concurrency:
+  group: lbal-version-main
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: github.event.pull_request.merged
+    name: Bump Version
+    runs-on: ubuntu-26.04
+
+    steps:
+    - name: Choose Bump
+      id: level
+      env:
+        LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+      shell: bash
+      run: |
+        has() { jq -e --arg l "$1" 'index($l) != null' <<<"${LABELS}" > /dev/null; }
+        if has "version:none"; then level=none
+        elif has "version:major"; then level=major
+        elif has "version:minor"; then level=minor
+        else level=patch
+        fi
+        echo "Bump: ${level}"
+        echo "level=${level}" >> "${GITHUB_OUTPUT}"
+
+    - name: Get App Token
+      if: steps.level.outputs.level != 'none'
+      id: app
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        client-id: ${{ secrets.LBAL_RELEASE_APP_CLIENT_ID }}
+        private-key: ${{ secrets.LBAL_RELEASE_APP_PRIVATE_KEY }}
+
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      if: steps.level.outputs.level != 'none'
+      with:
+        ref: main
+        fetch-depth: 0
+        token: ${{ steps.app.outputs.token }}
+
+    # From the pull request's base to its merge commit, both on `main`. The
+    # base may be older than `main` was at the merge, which only adds other
+    # merges' changes: it can turn a docs-only merge into a bump, never the
+    # reverse.
+    - name: Classify Changes
+      if: steps.level.outputs.level != 'none'
+      id: changes
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        bash tools/ci/lbalDocsOnly.sh "${BASE_SHA}" "${MERGE_SHA}" | tee -a "${GITHUB_OUTPUT}"
+
+    - name: Bump and Push
+      if: steps.level.outputs.level != 'none' && steps.changes.outputs.code == 'true'
+      env:
+        GH_TOKEN: ${{ steps.app.outputs.token }}
+        APP_SLUG: ${{ steps.app.outputs.app-slug }}
+        LEVEL: ${{ steps.level.outputs.level }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        bot="${APP_SLUG}[bot]"
+        bot_id="$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)"
+        git config user.name "${bot}"
+        git config user.email "${bot_id}+${bot}@users.noreply.github.com"
+
+        # If `main` moves while this runs, start again from the new `main`
+        # rather than rebasing over its version lines.
+        for attempt in 1 2 3; do
+          git fetch origin main
+          git reset --hard origin/main
+          version="$(cmake -DLBAL_BUMP="${LEVEL}" -P tools/cmake/lbalSetVersion.cmake | sed -n 's/^version=//p')"
+
+          unexpected="$(git status --porcelain | grep -v -E '^ M (tools/cmake/lbalVersion\.cmake|include/lucenaBAL/details/lbalGenerated\.hpp)$' || true)"
+          if [ -n "${unexpected}" ]; then
+            echo "::error::Unexpected changes:"; echo "${unexpected}"; exit 1
+          fi
+
+          git commit -am "Bump version to ${version} (#${PR_NUMBER})"
+          if git push origin HEAD:main; then
+            echo "::notice::Version bumped to ${version}"
+            exit 0
+          fi
+          echo "Push rejected (attempt ${attempt}); retrying"
+        done
+
+        echo "::error::Couldn’t push the version bump"
+        exit 1

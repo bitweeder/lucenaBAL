@@ -7,7 +7,10 @@
 # This file is distributed under the University of Illinois Open Source
 # License. See LICENSE.md for details.
 #
-# Update Doxygen-generated docs whenever we commit to `main`.
+# Update Doxygen-generated docs whenever a commit to `main` changes what they’re
+# built from: the headers, the examples, the Doxygen setup in `docs/`, or the
+# version (`CMakeLists.txt`, `tools/cmake/`). README-only merges don’t rebuild
+# the site. Run it by hand (`workflow_dispatch`) to rebuild anyway.
 #
 # The docs are published with GitHub’s own Pages actions, so the repository’s
 # Pages source (Settings → Pages → Build and deployment) must be set to
@@ -20,6 +23,14 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "include/**"
+      - "examples/**"
+      - "docs/**"
+      - "CMakeLists.txt"
+      - "tools/cmake/**"
+      - ".github/workflows/doxygen.yml"
+  workflow_dispatch:
 
 # Only one deployment at a time; don’t cancel one that’s already running.
 concurrency:

@@ -1,0 +1,69 @@
+# Lucena Build Abstraction Library
+# “changes.yml”
+# Copyright © 2026 Lucena
+# All Rights Reserved
+#
+# This file is distributed under the University of Illinois Open Source
+# License. See LICENSE.md for details.
+#
+# Reusable workflow: decides whether a push needs the build-and-test matrix.
+# Its `code` output is `false` when every file the push changes is
+# documentation or repository metadata, as listed in `tools/ci/lbalDocsOnly.sh`;
+# `main.yml` and `develop.yml` then skip the matrix, and their `CI Result` job
+# passes without it.
+#
+# What counts as the push’s changes:
+#   - on `main`: the commits the push added (`github.event.before`)
+#   - on any other branch: everything since it left `main` (the merge base),
+#     because its head commit’s checks stand for the whole branch when it’s
+#     merged, not just its latest push
+# Tags, manual runs (`workflow_dispatch`) and anything that can’t be diffed
+# always run the tests.
+
+name: Changes
+
+on:
+  workflow_call:
+    outputs:
+      code:
+        description: "`true` when the tests should run"
+        value: ${{ jobs.classify.outputs.code }}
+
+permissions:
+  contents: read
+
+jobs:
+  classify:
+    name: Classify Changes
+    runs-on: ubuntu-26.04
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        fetch-depth: 0
+
+    - name: Classify
+      id: classify
+      env:
+        EVENT: ${{ github.event_name }}
+        REF: ${{ github.ref }}
+        REF_TYPE: ${{ github.ref_type }}
+        BEFORE: ${{ github.event.before }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ "${EVENT}" != "push" ] || [ "${REF_TYPE}" = "tag" ]; then
+          echo "${EVENT} of ${REF}: running the tests"
+          echo "code=true" >> "${GITHUB_OUTPUT}"
+          exit 0
+        fi
+
+        if [ "${REF}" = "refs/heads/main" ]; then
+          base="${BEFORE}"
+        else
+          base="$(git merge-base origin/main HEAD || true)"
+        fi
+
+        bash tools/ci/lbalDocsOnly.sh "${base}" HEAD | tee -a "${GITHUB_OUTPUT}"

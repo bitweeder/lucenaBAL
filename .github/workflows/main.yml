@@ -13,6 +13,12 @@
 # the install tree (headers, CMake package files and the license) as a
 # `.tar.xz` and a `.zip`, from a build without tests. A `v*` tag also creates a
 # draft release holding the package; GitHub adds the source bundles itself.
+# Tags normally come from `release.yml`; `version.yml` bumps the version after
+# each merge.
+#
+# A push to `main` that changes only documentation skips the matrix and the
+# package (see `changes.yml`); tags never do. `CI Result` is the one check to
+# require. Run the workflow by hand (`workflow_dispatch`) to force everything.
 # Branches starting with `develop` use `develop.yml` instead; other branches
 # run no CI.
 
@@ -24,18 +30,33 @@ on:
       - main
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A merge into `main` is followed within a minute by `version.yml`'s bump
+# commit, so a newer push to `main` cancels the run still going for the older
+# one. Tag runs are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+
 jobs:
+  changes:
+    uses: ./.github/workflows/changes.yml
+
   build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     uses: ./.github/workflows/ci-matrix.yml
 
   # The distributable package, made once. Before uploading it, build the
   # `tests/install` client against the unpacked archive, as a user would.
   package:
     name: Package
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-26.04
 
     steps:
@@ -53,6 +74,26 @@ jobs:
 
     - name: Configure
       run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+
+    # Configure regenerates the tracked `lbalGenerated.hpp`, so a difference
+    # means the commit's header doesn't match `tools/cmake/lbalVersion.cmake`.
+    # On a tag, the version must also be the tag's, or the package and the
+    # release would be mislabeled; `release.yml` makes tags that match.
+    - name: Check Version
+      env:
+        REF_TYPE: ${{ github.ref_type }}
+        REF_NAME: ${{ github.ref_name }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        git diff --exit-code -- include/lucenaBAL/details/lbalGenerated.hpp \
+        || { echo "::error::lbalGenerated.hpp doesn't match lbalVersion.cmake"; exit 1; }
+        version="$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' build/CMakeCache.txt)"
+        echo "Version: ${version}"
+        if [ "${REF_TYPE}" = "tag" ] && [ "v${version}" != "${REF_NAME}" ]; then
+          echo "::error::Tag ${REF_NAME} doesn't match the source's version ${version}"
+          exit 1
+        fi
 
     - name: Pack
       working-directory: build
@@ -80,6 +121,26 @@ jobs:
           build/lucenaBAL-*.zip
         if-no-files-found: error
 
+  # The check for branch protection to require. It always reports: failed or
+  # cancelled jobs fail it, and skipped ones (docs-only changes) pass.
+  result:
+    name: CI Result
+    if: always()
+    needs: [changes, build, package]
+    runs-on: ubuntu-26.04
+
+    steps:
+    - name: Check Jobs
+      env:
+        NEEDS: ${{ toJSON(needs) }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"${NEEDS}"
+        jq -e '.changes.result == "success"
+          and ([.[].result] | all(. == "success" or . == "skipped"))' \
+          <<<"${NEEDS}" > /dev/null
+
   # On a `v*` tag, create a draft release holding the package.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -105,7 +166,7 @@ jobs:
         gh release create "${GITHUB_REF_NAME}" \
           --draft \
           --verify-tag \
-          --title "Release ${GITHUB_REF_NAME}" \
+          --title "${GITHUB_REF_NAME}" \
           ./package/lucenaBAL-*.tar.xz \
           ./package/lucenaBAL-*.zip
 
