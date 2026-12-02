@@ -45,6 +45,9 @@ concurrency:
 jobs:
   changes:
     uses: ./.github/workflows/changes.yml
+    permissions:
+      contents: read
+      pull-requests: read
 
   build:
     needs: changes
@@ -137,6 +140,7 @@ jobs:
       run: |
         set -euo pipefail
         jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"${NEEDS}"
+        jq -r '"deferred to the version bump: \(.changes.outputs.deferred // "false")"' <<<"${NEEDS}"
         jq -e '.changes.result == "success"
           and ([.[].result] | all(. == "success" or . == "skipped"))' \
           <<<"${NEEDS}" > /dev/null
