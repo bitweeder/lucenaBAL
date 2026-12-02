@@ -19,6 +19,15 @@
 #     merged, not just its latest push
 # Tags, manual runs (`workflow_dispatch`) and anything that can’t be diffed
 # always run the tests.
+#
+# On `main`, a pull request merge that `version.yml` will follow with a bump
+# commit (one that isn’t docs-only and has no `version:none` label) is
+# deferred: its `code` is `false` and `deferred` is `true`. The bump commit’s
+# run tests the same tree plus the new version, and would cancel this one
+# anyway (`main.yml` cancels a superseded run on `main`), leaving the merge
+# commit marked as failed. Direct pushes, the bump and release commits, and any
+# doubt (the API fails or finds no pull request) run the tests. If `version.yml`
+# fails, run `main.yml` by hand.
 
 name: Changes
 
@@ -28,9 +37,14 @@ on:
       code:
         description: "`true` when the tests should run"
         value: ${{ jobs.classify.outputs.code }}
+      deferred:
+        description: "`true` when the tests were left to the version bump commit"
+        value: ${{ jobs.classify.outputs.deferred }}
 
+# Callers must grant both: a called workflow can’t hold more than its caller.
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   classify:
@@ -38,6 +52,7 @@ jobs:
     runs-on: ubuntu-26.04
     outputs:
       code: ${{ steps.classify.outputs.code }}
+      deferred: ${{ steps.classify.outputs.deferred }}
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -51,12 +66,21 @@ jobs:
         REF: ${{ github.ref }}
         REF_TYPE: ${{ github.ref_type }}
         BEFORE: ${{ github.event.before }}
+        SHA: ${{ github.sha }}
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
       shell: bash
       run: |
         set -euo pipefail
+        result() {
+          echo "code=$1" >> "${GITHUB_OUTPUT}"
+          echo "deferred=$2" >> "${GITHUB_OUTPUT}"
+          echo "code=$1 deferred=$2"
+        }
+
         if [ "${EVENT}" != "push" ] || [ "${REF_TYPE}" = "tag" ]; then
           echo "${EVENT} of ${REF}: running the tests"
-          echo "code=true" >> "${GITHUB_OUTPUT}"
+          result true false
           exit 0
         fi
 
@@ -66,4 +90,27 @@ jobs:
           base="$(git merge-base origin/main HEAD || true)"
         fi
 
-        bash tools/ci/lbalDocsOnly.sh "${base}" HEAD | tee -a "${GITHUB_OUTPUT}"
+        code="$(bash tools/ci/lbalDocsOnly.sh "${base}" HEAD | sed -n 's/^code=//p')"
+
+        if [ "${code}" != "true" ] || [ "${REF}" != "refs/heads/main" ]; then
+          result "${code}" false
+          exit 0
+        fi
+
+        # The pull request this push merged, if any, and whether it will be
+        # bumped. Any failure here just means running the tests.
+        pr="$(gh api "repos/${GH_REPO}/commits/${SHA}/pulls" --jq \
+          "[.[] | select(.merge_commit_sha == \"${SHA}\")][0]
+            | select(. != null)
+            | \"\(.number) \([.labels[].name] | index(\"version:none\") != null)\"" \
+          2> /dev/null || true)"
+
+        if [ -n "${pr}" ] && [ "${pr#* }" = "false" ]; then
+          echo "::notice::Tests deferred to the version bump commit for #${pr%% *}"
+          result false true
+        else
+          if [ -n "${pr}" ]; then
+            echo "#${pr%% *} is labeled version:none; running the tests"
+          fi
+          result true false
+        fi
