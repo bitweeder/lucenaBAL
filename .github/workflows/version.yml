@@ -17,20 +17,33 @@
 # A merge that changes only documentation (`.github/docs-only.txt`) leaves the
 # version alone too. Releases set their version through `release.yml` instead.
 #
-# It runs on `pull_request_target`, so it has write access even for pull
-# requests from forks; that’s safe only because it checks out `main`, never
-# the pull request’s code. It pushes as the release GitHub App (secrets
-# `LBAL_RELEASE_APP_CLIENT_ID` and `LBAL_RELEASE_APP_PRIVATE_KEY`), which the
-# `main` ruleset lets bypass it; its pushes also start `main.yml`, unlike
-# `GITHUB_TOKEN`’s.
+# It runs on pushes to `main`, and bumps only a push that merged a pull
+# request, found through the API: direct pushes, and its own bump commits and
+# `release.yml`’s, are left alone. It doesn’t use `pull_request_target`, which
+# GitHub blocks on public repositories by default. Run it by hand
+# (`workflow_dispatch`) to bump a merge whose bump failed or was missed.
+#
+# It pushes as the release GitHub App (secrets `LBAL_RELEASE_APP_CLIENT_ID`
+# and `LBAL_RELEASE_APP_PRIVATE_KEY`), which the `main` ruleset lets bypass
+# it; its pushes also start `main.yml`, unlike `GITHUB_TOKEN`’s.
 
 name: Version
 
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "The part of the version to bump"
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
 
 permissions: {}
 
@@ -42,10 +55,13 @@ concurrency:
 
 jobs:
   bump:
-    if: github.event.pull_request.merged
     uses: bitweeder/lucenaWorkflows/.github/workflows/bump-version.yml@v1
+    permissions:
+      contents: read
+      pull-requests: read
     with:
       version-file: tools/cmake/lbalVersion.cmake
+      bump: ${{ inputs.bump }}
     secrets:
       app-client-id: ${{ secrets.LBAL_RELEASE_APP_CLIENT_ID }}
       app-private-key: ${{ secrets.LBAL_RELEASE_APP_PRIVATE_KEY }}
