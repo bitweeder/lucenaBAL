@@ -84,7 +84,7 @@ get_directory_property (LBAL_FN_DIRECTORY_DEFINITIONS DIRECTORY ${PROJECT_SOURCE
 set (LBAL_FN_DEFINITIONS)
 
 foreach (LBAL_DEFINITION IN LISTS LBAL_FN_INTERFACE_DEFINITIONS LBAL_FN_DIRECTORY_DEFINITIONS)
-	#	The platform definitions are build-tree only (`lbalTargetPlatform.cmake`),
+	#	The platform definitions are build-tree only (`lucena_install_package`),
 	#	so they come wrapped in `$<BUILD_INTERFACE:…>`, which `try_compile`
 	#	wouldn’t evaluate; this is the build tree, so unwrap them.
 	if (LBAL_DEFINITION MATCHES "^\\$<BUILD_INTERFACE:(.*)>$")

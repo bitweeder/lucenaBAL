@@ -31,51 +31,21 @@ cmake_minimum_required (VERSION 3.30...4.3.2)
   configuration
 #]]
 
-include (FetchContent)
-
-FetchContent_Declare (
-  googletest
-  GIT_REPOSITORY https://github.com/google/googletest.git
-  GIT_TAG v1.18.0
-)
-
-# For Windows: Prevent overriding the parent project’s compiler/linker settings
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-
-# GoogleTest is only for the tests: keep it out of `cmake --install` and so
-# out of the package, which its own `INSTALL_GTEST` would otherwise add.
-set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
-
-# For macOS: build fat binaries; this is only done for re-usability with non-
-# CMake project tooling.
-# set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE INTERNAL "" FORCE)
-
-FetchContent_MakeAvailable(googletest)
-
-# GoogleTest’s targets pass `cxx_std_17` on to their users. With MSVC-style
-# front ends (MSVC and clang-cl), CMake turns that into `/std:c++17` (MSVC’s
-# default mode is C++14), while the `lucenaBAL` interface adds
-# `/std:c++latest`, which CMake can’t express as a standard and so can’t merge
-# with it: `lbalTest` would get both (warning D9025). Every target here that
-# uses GoogleTest chooses its own mode, either from `lucenaBAL` or from
-# `CXX_STANDARD`, so the propagated requirement isn’t needed. GoogleTest itself
-# still builds at C++17, from its own `COMPILE_FEATURES`.
-if (CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-	foreach (LBAL_gtest_target IN ITEMS gtest gtest_main gmock gmock_main)
-		if (TARGET ${LBAL_gtest_target})
-			set_property (
-				TARGET ${LBAL_gtest_target} PROPERTY INTERFACE_COMPILE_FEATURES ""
-			)
-		endif ()
-	endforeach ()
-endif ()
+# GoogleTest, kept out of `cmake --install` and so out of the package. For
+# MSVC-style front ends (MSVC and clang-cl), its targets don’t pass their
+# `cxx_std_17` on: CMake would turn it into `/std:c++17`, which can’t be merged
+# with the `lucenaBAL` interface’s `/std:c++latest`, so `lbalTest` would get
+# both (warning D9025). Every target here that uses GoogleTest chooses its own
+# mode, from `lucenaBAL` or from `CXX_STANDARD`; GoogleTest itself still builds
+# at C++17. It also includes CMake’s `GoogleTest` module. See
+# `LucenaGoogleTest.cmake` in lucenaWorkflows.
+include (LucenaGoogleTest)
+lucena_fetch_googletest (VERSION v1.18.0)
 
 
 #[[#############################################################################
   set up targets
 #]]
-
-include (GoogleTest)
 
 add_executable (lbalTest)
 
@@ -177,43 +147,13 @@ add_test (
 )
 
 # Install the build tree and build a `find_package` client against it with the
-# same toolchain; the install must hold nothing but lucenaBAL’s own files. See
-# `install/lbalInstallTest.cmake`.
-#
-# The client is configured afresh, so the toolchain settings that matter are
-# handed over in an initial-cache script. The platform it should see comes from
-# the same function the installed package uses, applied to a scratch target.
-set (LBAL_INSTALL_DIR ${CMAKE_CURRENT_BINARY_DIR}/lbalInstall)
-set (LBAL_INSTALL_CACHE "")
-
-foreach (
-	LBAL_var IN ITEMS
-		CMAKE_CXX_COMPILER
-		CMAKE_CXX_COMPILER_TARGET
-		CMAKE_CXX_FLAGS
-		CMAKE_EXE_LINKER_FLAGS
-		CMAKE_CXX_STANDARD_LIBRARIES
-		CMAKE_CXX_SCAN_FOR_MODULES
-		CMAKE_MAKE_PROGRAM
-		CMAKE_TOOLCHAIN_FILE
-		CMAKE_SYSROOT
-		CMAKE_OSX_SYSROOT
-		CMAKE_OSX_DEPLOYMENT_TARGET
-		CMAKE_OSX_ARCHITECTURES
-		CMAKE_CROSSCOMPILING_EMULATOR
-)
-	if (DEFINED ${LBAL_var} AND NOT "${${LBAL_var}}" STREQUAL "")
-		string (REPLACE "\\" "\\\\" LBAL_value "${${LBAL_var}}")
-		string (REPLACE "\"" "\\\"" LBAL_value "${LBAL_value}")
-		string (APPEND LBAL_INSTALL_CACHE
-			"set (${LBAL_var} \"${LBAL_value}\" CACHE STRING \"\")\n")
-	endif()
-endforeach()
-
-file (WRITE ${LBAL_INSTALL_DIR}/consumer-cache.cmake "${LBAL_INSTALL_CACHE}")
-
+# same toolchain; the install must hold nothing but lucenaBAL’s own files
+# (`include/lucenaBAL`, the package directory and the doc directory, the
+# defaults). See `LucenaInstallTest.cmake` in lucenaWorkflows. The platform the
+# client should see comes from the same function the installed package uses,
+# applied to a scratch target.
 add_library (lbalInstallExpected INTERFACE)
-lbal_target_platform (lbalInstallExpected PLAIN)
+lucena_target_platform (lbalInstallExpected PLAIN PREFIX LBAL)
 get_target_property (
 	LBAL_EXPECTED_DEFS lbalInstallExpected INTERFACE_COMPILE_DEFINITIONS
 )
@@ -222,21 +162,13 @@ string (
 )
 set (LBAL_EXPECTED_API "${CMAKE_MATCH_1}")
 
-add_test (
+include (LucenaInstallTest)
+
+lucena_add_install_test (
 	NAME lbalInstall.FindPackage
-	COMMAND
-		${CMAKE_COMMAND}
-			-DLBAL_BUILD_DIR=${PROJECT_BINARY_DIR}
-			-DLBAL_CONFIG=$<CONFIG>
-			-DLBAL_WORK_DIR=${LBAL_INSTALL_DIR}/$<CONFIG>
-			"-DLBAL_ALLOWED_DIRS=${CMAKE_INSTALL_INCLUDEDIR}/${PROJECT_NAME}|${LBAL_PACKAGE_DIR}|${CMAKE_INSTALL_DOCDIR}"
-			"-DLBAL_GENERATOR=${CMAKE_GENERATOR}"
-			"-DLBAL_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
-			"-DLBAL_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
-			-DLBAL_CACHE_FILE=${LBAL_INSTALL_DIR}/consumer-cache.cmake
-			"-DLBAL_EXPECTED_API=${LBAL_EXPECTED_API}"
-			-DLBAL_CROSSCOMPILING=${CMAKE_CROSSCOMPILING}
-			-P ${CMAKE_CURRENT_LIST_DIR}/install/lbalInstallTest.cmake
+	CONSUMER_DIR install
+	CONSUMER lbalInstallConsumer
+	CONSUMER_ARGS "-DLBAL_EXPECTED_API=${LBAL_EXPECTED_API}"
 )
 
 

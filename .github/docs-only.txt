@@ -1,0 +1,32 @@
+# Files whose changes don't need the build-and-test matrix, and don't bump the
+# version when merged; read by lucenaWorkflows' `changes.yml` and
+# `bump-version.yml` (see its `actions/docs-only`). One shell pattern per line,
+# matched against the whole path, so `*` also matches `/`.
+#
+# Anything not listed counts as code; keep the list conservative. Notably not
+# listed: `.gitattributes`, whose line-ending rules change what the Windows
+# runners check out; `CMakeLists.txt`, `tools/cmake/**` and `examples/**`
+# (the examples are built and run); `main.yml` and `develop.yml`, the
+# workflows that run the tests, so a change to them is tested by its own run;
+# and this file.
+
+*.md
+
+# The workflows that don't run the tests.
+.github/workflows/doxygen.yml
+.github/workflows/release.yml
+.github/workflows/version.yml
+
+.github/dependabot.yml
+.github/ISSUE_TEMPLATE/*
+.gitignore
+*/.gitignore
+
+# CI never runs `format-dry`.
+.clang-format
+
+# Only built with LBAL_BUILD_DOCS; `doxygen.yml` covers it.
+docs/*
+
+# Repository settings scripts, run by hand.
+tools/settings/*
