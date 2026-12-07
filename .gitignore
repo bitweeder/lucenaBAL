@@ -43,3 +43,5 @@ Xcode/**/*.pbxuser
 xcuserdata/
 
 HANDOFF.md
+
+/tmp

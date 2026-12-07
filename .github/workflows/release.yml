@@ -1,3 +1,4 @@
+---
 # Lucena Build Abstraction Library
 # “release.yml”
 # Copyright © 2026 Lucena
@@ -6,20 +7,18 @@
 # This file is distributed under the University of Illinois Open Source
 # License. See LICENSE.md for details.
 #
-# Cuts a release, run by hand from the Actions tab (`workflow_dispatch`). With
-# a version, it sets `main` to that version (`lbalVersion.cmake` and the
-# regenerated `lbalGenerated.hpp`) and commits it; without one, it releases
-# `main`’s current version. Either way it then tags that commit `v<version>`
-# and pushes the tag, which starts `main.yml`: the build matrix, the package,
-# and the draft release, which the maintainer reviews and publishes.
+# Cuts a release, run by hand from the Actions tab (`workflow_dispatch`),
+# through lucenaWorkflows’ `tag-release.yml`. With a version, it sets `main` to
+# that version (`lbalVersion.cmake` and the regenerated `lbalGenerated.hpp`)
+# and commits it; without one, it releases `main`’s current version. Either
+# way it then tags that commit `v<version>` and pushes the tag, which starts
+# `main.yml`: the build matrix, the package, and the draft release, which the
+# maintainer reviews and publishes. Try `dry_run` first.
 #
 # Versions are set here, not by tagging a commit by hand, because a tag can’t
-# carry a version commit made after it. A tag pushed by hand still works if it
-# matches the version in the source; `main.yml` fails it otherwise.
-#
-# It pushes with a GitHub App token (secrets `LBAL_RELEASE_APP_CLIENT_ID` and
-# `LBAL_RELEASE_APP_PRIVATE_KEY`), because `main` is protected, and because a
-# tag pushed with `GITHUB_TOKEN` wouldn’t start `main.yml`.
+# carry a version commit made after it. The tag ruleset lets only the release
+# App (and administrators) create `v*` tags, and `main.yml` fails a tag that
+# doesn’t match the version in the source.
 
 name: Release
 
@@ -46,68 +45,13 @@ concurrency:
 
 jobs:
   release:
-    name: Tag Release
-    runs-on: ubuntu-26.04
+    uses: bitweeder/lucenaWorkflows/.github/workflows/tag-release.yml@v1
+    with:
+      version-file: tools/cmake/lbalVersion.cmake
+      version: ${{ inputs.version }}
+      dry-run: ${{ inputs.dry_run }}
+    secrets:
+      app-client-id: ${{ secrets.LBAL_RELEASE_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.LBAL_RELEASE_APP_PRIVATE_KEY }}
 
-    steps:
-    - name: Get App Token
-      id: app
-      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-      with:
-        client-id: ${{ secrets.LBAL_RELEASE_APP_CLIENT_ID }}
-        private-key: ${{ secrets.LBAL_RELEASE_APP_PRIVATE_KEY }}
-
-    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      with:
-        ref: main
-        token: ${{ steps.app.outputs.token }}
-
-    - name: Set Version and Tag
-      env:
-        GH_TOKEN: ${{ steps.app.outputs.token }}
-        APP_SLUG: ${{ steps.app.outputs.app-slug }}
-        VERSION: ${{ inputs.version }}
-        DRY_RUN: ${{ inputs.dry_run }}
-      shell: bash
-      run: |
-        set -euo pipefail
-        bot="${APP_SLUG}[bot]"
-        bot_id="$(gh api "/users/${APP_SLUG}%5Bbot%5D" --jq .id)"
-        git config user.name "${bot}"
-        git config user.email "${bot_id}+${bot}@users.noreply.github.com"
-
-        script=tools/cmake/lbalSetVersion.cmake
-        if [ -z "${VERSION}" ]; then
-          version="$(cmake -DLBAL_SHOW=ON -P "${script}" | sed -n 's/^version=//p')"
-        else
-          if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
-            echo "::error::The version must be X.Y.Z or X.Y.Z.T, not “${VERSION}”"; exit 1
-          fi
-          version="$(cmake -DLBAL_VERSION="${VERSION}" -P "${script}" | sed -n 's/^version=//p')"
-        fi
-        tag="v${version}"
-
-        if git ls-remote --exit-code --tags origin "refs/tags/${tag}" > /dev/null; then
-          echo "::error::${tag} already exists"; exit 1
-        fi
-
-        if [ -n "$(git status --porcelain)" ]; then
-          unexpected="$(git status --porcelain | grep -v -E '^ M (tools/cmake/lbalVersion\.cmake|include/lucenaBAL/details/lbalGenerated\.hpp)$' || true)"
-          if [ -n "${unexpected}" ]; then
-            echo "::error::Unexpected changes:"; echo "${unexpected}"; exit 1
-          fi
-          git commit -am "Set version to ${version}"
-        fi
-
-        git tag -a "${tag}" -m "lucenaBAL ${version}"
-        git show --stat "${tag}"
-
-        if [ "${DRY_RUN}" = "true" ]; then
-          echo "::notice::Dry run: would push $(git rev-parse --short HEAD) to main and tag it ${tag}"
-          exit 0
-        fi
-
-        # The commit first, so the tag never points at a commit `main` lacks.
-        git push origin HEAD:main
-        git push origin "refs/tags/${tag}"
-        echo "::notice::Tagged ${tag}; main.yml now builds the draft release"
+...

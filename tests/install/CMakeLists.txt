@@ -8,10 +8,12 @@
     This file is distributed under the University of Illinois Open Source
     License. See LICENSE.md for details.
 
-	A minimal client of an installed lucenaBAL, built by
-	`lbalInstallTest.cmake` (the `lbalInstall.FindPackage` test) and by the
-	`package` job in `.github/workflows/main.yml`. It uses only what a real
-	client would: `find_package` and the imported target.
+	A minimal client of an installed lucenaBAL, built by the
+	`lbalInstall.FindPackage` test (`lucena_add_install_test`) and by CI's
+	package check against the unpacked archive (the `consumer-dir` given to
+	lucenaWorkflows' `cmake-matrix.yml` in `.github/workflows/main.yml`). It
+	uses only what a real client would: `find_package` and the imported
+	target.
 
 	`LBAL_EXPECTED_API` is the `LBAL_PACKAGING_API` value the package should
 	give this platform; the source checks it at compile time.

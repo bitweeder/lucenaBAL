@@ -10,15 +10,15 @@
 # Validation for feature and test branches before they merge into `main`:
 # every push to a branch whose name starts with `develop`, optionally after
 # one prefix such as a user name (`bitweeder/develop-examples`), runs the full
-# build-and-test matrix in `ci-matrix.yml`, in every language mode. It
-# publishes nothing but logs (failing tests’ logs are uploaded as artifacts):
-# no package, no release, and no docs, since `doxygen.yml` only runs for
-# `main`.
+# build-and-test matrix (lucenaWorkflows' `cmake-matrix.yml`) in every language
+# mode. It publishes nothing but logs (failing tests’ logs are uploaded as
+# artifacts): no package, no release, and no docs, since `doxygen.yml` only
+# runs for `main`.
 #
-# A branch that differs from `main` only in documentation skips the matrix
-# (see `changes.yml`). `CI Result` is the one check to require: it passes when
-# the matrix passed or was skipped that way. Run the workflow by hand
-# (`workflow_dispatch`) to force the matrix.
+# A branch that differs from `main` only in documentation skips the matrix.
+# `CI Result` is the one check to require: it passes when the matrix passed or
+# was skipped that way. Run the workflow by hand (`workflow_dispatch`) to force
+# the matrix.
 
 name: Develop
 
@@ -43,7 +43,7 @@ concurrency:
 
 jobs:
   changes:
-    uses: ./.github/workflows/changes.yml
+    uses: bitweeder/lucenaWorkflows/.github/workflows/changes.yml@v1
     permissions:
       contents: read
       pull-requests: read
@@ -51,9 +51,14 @@ jobs:
   build:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    uses: ./.github/workflows/ci-matrix.yml
+    uses: bitweeder/lucenaWorkflows/.github/workflows/cmake-matrix.yml@v1
     with:
-      standards: "17;20;23;latest"
+      configure-args: |
+        -DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
+        -DLBAL_FALSE_POSITIVE_TEST_STANDARDS=17;20;23;latest
+        -DLBAL_BUILD_FALSE_NEGATIVE_TESTS=ON
+        -DLBAL_FALSE_NEGATIVE_TEST_STANDARDS=17;20;23;latest
+      extra-targets: lbalFalsePositiveProbes
 
   # The check for branch protection to require. It always reports: failed or
   # cancelled jobs fail it, and skipped ones (docs-only changes) pass.
@@ -61,19 +66,11 @@ jobs:
     name: CI Result
     if: always()
     needs: [changes, build]
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
 
     steps:
-    - name: Check Jobs
-      env:
-        NEEDS: ${{ toJSON(needs) }}
-      shell: bash
-      run: |
-        set -euo pipefail
-        jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"${NEEDS}"
-        jq -r '"deferred to the version bump: \(.changes.outputs.deferred // "false")"' <<<"${NEEDS}"
-        jq -e '.changes.result == "success"
-          and ([.[].result] | all(. == "success" or . == "skipped"))' \
-          <<<"${NEEDS}" > /dev/null
+    - uses: bitweeder/lucenaWorkflows/actions/ci-result@v1
+      with:
+        needs: ${{ toJSON(needs) }}
 
 ...
