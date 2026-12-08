@@ -14,10 +14,15 @@
 # repository, as an administrator, with `--dry-run` first; it’s idempotent.
 #
 #   - the `version:major`, `version:minor` and `version:none` labels
-#   - a ruleset on `main` requiring `CI Result`, with no deletion or
-#     force-push, which the release App may bypass
-#   - a ruleset on `v*` tags: only the App (and administrators) may create,
-#     move or delete them
+#   - "Merge Hygiene" on `main`: signed commits, `CI Result` from GitHub
+#     Actions (not required to be up to date, since every merge is followed by
+#     a bump commit), and a pull request with an approval; the release App and
+#     admins bypass it
+#   - "No force pushes or deletions" on `main`, which nobody bypasses
+#   - "Release Tags" on `v*`: only the App and admins may create them, and
+#     nobody may move or delete them
+#   These are lucenaBAL's original rulesets, now the standard for every
+#   project; see `apply-settings.sh`'s header for why each rule is there.
 #   - Pages built from Actions (`doxygen.yml`)
 #
 # The rulesets let the release App bypass them. It's `lucena-release`, shared
@@ -52,7 +57,7 @@ else
 		> "${script}"
 fi
 
-args=(--pages --admin-bypass always)
+args=(--pages)
 
 # The App, unless the arguments name it already.
 named=false
