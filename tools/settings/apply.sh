@@ -20,8 +20,12 @@
 #     move or delete them
 #   - Pages built from Actions (`doxygen.yml`)
 #
-# Give the App's slug with `LBAL_RELEASE_APP_SLUG` (or `--app-slug`), so the
-# rulesets let it bypass them. Its credentials are already stored as
+# The rulesets let the release App bypass them. It's `lucena-release`, shared
+# by every Lucena project; override its slug with `LBAL_RELEASE_APP_SLUG`, or
+# give its numeric App ID with `LBAL_RELEASE_APP_ID` instead (both are on the
+# App's settings page; the ID survives renaming the App, the slug doesn't).
+# Its bot signs the bump commits as `<slug>[bot]`. Its credentials are already
+# stored as
 # `LBAL_RELEASE_APP_CLIENT_ID` and `LBAL_RELEASE_APP_PRIVATE_KEY`; to replace
 # them, add `--secret LBAL_RELEASE_APP_PRIVATE_KEY=@<file>.pem` and the like.
 # The test-mode variables for `main.yml` go in the same way, e.g.
@@ -49,8 +53,10 @@ fi
 
 args=(--pages --admin-bypass always)
 
-if [ -n "${LBAL_RELEASE_APP_SLUG:-}" ]; then
-	args+=(--app-slug "${LBAL_RELEASE_APP_SLUG}")
+if [ -n "${LBAL_RELEASE_APP_ID:-}" ]; then
+	args+=(--app-id "${LBAL_RELEASE_APP_ID}")
+else
+	args+=(--app-slug "${LBAL_RELEASE_APP_SLUG:-lucena-release}")
 fi
 
 bash "${script}" "${args[@]}" "$@"
