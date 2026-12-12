@@ -8,7 +8,7 @@
 # License. See LICENSE.md for details.
 #
 # Continuous integration for `main` and release tags, through lucenaWorkflows'
-# reusable workflows (<https://github.com/bitweeder/lucenaWorkflows>, at `v1`):
+# reusable workflows (<https://github.com/bitweeder/lucenaWorkflows>, at `v2`):
 # the build-and-test matrix (`cmake-matrix.yml`), on every entry with both
 # feature-test suites and the compile-only false-positive probes, and the one
 # distributable package. lucenaBAL is header-only, so the package is the same
@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   changes:
-    uses: bitweeder/lucenaWorkflows/.github/workflows/changes.yml@v1
+    uses: bitweeder/lucenaWorkflows/.github/workflows/changes.yml@v2
     permissions:
       contents: read
       pull-requests: read
@@ -58,7 +58,7 @@ jobs:
   build:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    uses: bitweeder/lucenaWorkflows/.github/workflows/cmake-matrix.yml@v1
+    uses: bitweeder/lucenaWorkflows/.github/workflows/cmake-matrix.yml@v2
     with:
       configure-args: |
         -DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
@@ -82,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: bitweeder/lucenaWorkflows/actions/ci-result@v1
+    - uses: bitweeder/lucenaWorkflows/actions/ci-result@v2
       with:
         needs: ${{ toJSON(needs) }}
 
@@ -90,7 +90,7 @@ jobs:
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build]
-    uses: bitweeder/lucenaWorkflows/.github/workflows/draft-release.yml@v1
+    uses: bitweeder/lucenaWorkflows/.github/workflows/draft-release.yml@v2
     permissions:
       contents: write
 

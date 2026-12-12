@@ -27,7 +27,7 @@ include_guard (GLOBAL)
 include (FetchContent)
 
 set (
-	LUCENA_WORKFLOWS_REF "v1"
+	LUCENA_WORKFLOWS_REF "v2"
 	CACHE STRING "The lucenaWorkflows version whose CMake modules to use"
 )
 

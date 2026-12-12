@@ -55,7 +55,7 @@ concurrency:
 
 jobs:
   bump:
-    uses: bitweeder/lucenaWorkflows/.github/workflows/bump-version.yml@v1
+    uses: bitweeder/lucenaWorkflows/.github/workflows/bump-version.yml@v2
     permissions:
       contents: read
       pull-requests: read

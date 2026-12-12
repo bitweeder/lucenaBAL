@@ -45,7 +45,7 @@ concurrency:
 
 jobs:
   release:
-    uses: bitweeder/lucenaWorkflows/.github/workflows/tag-release.yml@v1
+    uses: bitweeder/lucenaWorkflows/.github/workflows/tag-release.yml@v2
     with:
       version-file: tools/cmake/lbalVersion.cmake
       version: ${{ inputs.version }}

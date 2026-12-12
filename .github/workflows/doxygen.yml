@@ -41,7 +41,7 @@ concurrency:
 
 jobs:
   docs:
-    uses: bitweeder/lucenaWorkflows/.github/workflows/doxygen-pages.yml@v1
+    uses: bitweeder/lucenaWorkflows/.github/workflows/doxygen-pages.yml@v2
     permissions:
       contents: read
       pages: write

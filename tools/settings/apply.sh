@@ -23,7 +23,13 @@
 #     nobody may move or delete them
 #   These are lucenaBAL's original rulesets, now the standard for every
 #   project; see `apply-settings.sh`'s header for why each rule is there.
-#   - Pages built from Actions (`doxygen.yml`)
+#   - Pages built from Actions (`doxygen.yml`), and the Pages URL as the
+#     repository's website, with its description
+#   - lucenaWorkflows' shared repository settings (since its v2): head
+#     branches deleted once merged; no wiki or Projects; Dependabot alerts
+#     and security updates, and secret scanning with push protection; and a
+#     read-only `GITHUB_TOKEN` by default that can't approve pull requests.
+#     Every workflow here states the permissions it needs.
 #
 # The rulesets let the release App bypass them. It's `lucena-release`, shared
 # by every Lucena project, named here by its App ID, 6029695 (on the App's
@@ -41,7 +47,7 @@
 # ruleset replaces: classic protection can't let an App bypass required
 # checks.
 #
-# The script is downloaded at lucenaWorkflows v1 (override with
+# The script is downloaded at lucenaWorkflows v2 (override with
 # LUCENA_WORKFLOWS_REF), or taken from a local checkout in
 # LUCENA_WORKFLOWS_DIR.
 
@@ -53,11 +59,15 @@ else
 	script="$(mktemp)"
 	trap 'rm -f "${script}"' EXIT
 	gh api -H "Accept: application/vnd.github.raw+json" \
-		"repos/bitweeder/lucenaWorkflows/contents/tools/settings/apply-settings.sh?ref=${LUCENA_WORKFLOWS_REF:-v1}" \
+		"repos/bitweeder/lucenaWorkflows/contents/tools/settings/apply-settings.sh?ref=${LUCENA_WORKFLOWS_REF:-v2}" \
 		> "${script}"
 fi
 
-args=(--pages)
+args=(
+	--pages
+	--description "C++ utility library providing build platform, compiler, and Standard Library feature detection"
+	--homepage "https://bitweeder.github.io/lucenaBAL"
+)
 
 # The App, unless the arguments name it already.
 named=false
