@@ -39,6 +39,10 @@ function (lbal_configure_example LBAL_target)
 			$<$<AND:$<CXX_COMPILER_ID:GNU,Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>:-pedantic>
 	)
 
+	# The Apple and Xcode settings `lbalTest` gets; see
+	# `tools/cmake/LucenaXcodeDefaults.cmake`.
+	lucena_apple_target_defaults (${LBAL_target})
+
 	set_target_properties (
 		${LBAL_target}
 		PROPERTIES

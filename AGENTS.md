@@ -55,6 +55,28 @@ The library target:
 - Requires `cxx_std_26`, or `/std:c++latest` for MSVC-style front ends (MSVC and clang-cl), chosen by generator expression in the consuming project. The root `CMakeLists.txt` defaults `CMAKE_CXX_STANDARD` to 26 for its own targets (`lucena_project_defaults(MSVC_LATEST)`), except with MSVC-style front ends, where a newer CMake turns that into `/std:c++23` and MSVC warns (D9025) when the interface's `/std:c++latest` overrides it. For the same reason, `lucena_fetch_googletest` clears `INTERFACE_COMPILE_FEATURES` on the GoogleTest targets for those front ends: their `cxx_std_17` would otherwise add `/std:c++17` to `lbalTest`.
 - Gets `LBAL_TARGET_OS_*` and `LBAL_PACKAGING_API` from `lucena_target_platform` (lucenaWorkflows' `LucenaTargetPlatform.cmake`, applied by `lucena_install_package(PLATFORM_PREFIX LBAL)`), using `CMAKE_SYSTEM_NAME`: tvOS, watchOS and visionOS report as `LBAL_TARGET_OS_IOS`, and a sysroot containing `simulator` (e.g. `-DCMAKE_OSX_SYSROOT=iphonesimulator`) also sets `LBAL_TARGET_OS_IOS_SIM`. In the build tree they're wrapped in `$<BUILD_INTERFACE:…>`, so they aren't exported; an installed `lucenaBALConfig.cmake` calls the same function on the imported target with the consumer's own `CMAKE_SYSTEM_NAME` and sysroot. That keeps the install, and the package, the same for every platform: never put anything platform- or compiler-specific into the exported target except as a generator expression. Anything reading the target's definitions at configure time must unwrap `$<BUILD_INTERFACE:…>`, as `tests/lbalFalseNegative.cmake` does. Non-CMake consumers must define a platform themselves, or `lbalDefinitionTests.hpp` will `#error`.
 - Has the include directory `include/` (installed: `${CMAKE_INSTALL_INCLUDEDIR}`), so clients write `<lucenaBAL/lucenaBAL.hpp>`.
+- Defines the `LBAL_PACKAGING_*` strings; no header reads them. A consumer that sets the target property `LBAL_PACKAGING_OVERRIDE` gets no product identifier, signature, prefix or description, and defines its own (`lbalTest` does). Defining the same macro twice with different values would warn.
+
+### Xcode project
+
+`cmake --preset xcode` (macOS only) generates `build/xcode/lucenaBAL.xcodeproj`. It behaves like the hand-made project in `tools/proj/Xcode`, which builds on the maintainer's shared xcconfigs (Lucena's `share/Xcode/Configs`, not in this repository). Build and test with the `xcode-debug`, `xcode-release`, `xcode-relwithdebinfo` and `xcode-minsizerel` presets. The preset sets `CMAKE_OSX_DEPLOYMENT_TARGET` to `macOS.xcconfig`'s 27.2. Nothing else sets it, because a target newer than the build machine makes executables that can't run there (CI's runner is macOS 26).
+
+The xcconfig settings are translated in `tools/cmake/LucenaXcodeDefaults.cmake` (`lucena_apple_target_defaults`). That file has nothing specific to lucenaBAL and is meant to move into lucenaWorkflows. Every target that builds code calls it: `lbalTest`, the examples, the visibility tests, and both feature-test suites. Settings that can change results apply to every Apple generator, CI's Makefiles included:
+- **libc++ hardening:** Debug `debug`, RelWithDebInfo `extensive`, Release and MinSizeRel `fast`. The xcconfigs harden only Debug, at `extensive`. `lbalFalseNegativeTest-*` gets no hardening (`NO_HARDENING`): its forced tokens come from configure-time `try_compile`s without it, and a forced `HARDENED_*` death test would then pass and report a false negative. libc++ doesn't yet report `__cpp_lib_hardened_*`, so the `HARDENED_*` tokens are `0` there. When it does, the `fast` mode in Release may not check every precondition a probe tests (libc++ checks some only in extensive mode).
+- **Full LTO (`-flto`)** in every configuration but Debug. The xcconfigs use it in Debug too, which is taken to be an oversight.
+
+Everything else only shapes the Xcode project (`XCODE_ATTRIBUTE_*`, set per target so GoogleTest doesn't get them):
+- the warning and analyzer sets
+- per-configuration optimization, debug info and stripping: RelWithDebInfo is Release with Debug's debug info, MinSizeRel is Release with `-Oz` and no loop unrolling
+- `ARCHS = $(NATIVE_ARCH)`, dead stripping, ad-hoc signing and shared schemes
+- the compile-only probes skip the warning set (`NO_WARNINGS`), since they build with warnings as errors
+
+`tools/cmake/lbalXcode.cmake` adds what's specific to lucenaBAL:
+- `lbalTest`'s precompiled prefix header (`lbalTestConfig.hpp` and `lucenaBAL.hpp`, as `lbalTest-prefix-macOS.hpp` does)
+- its packaging identity
+- an IDE-only `lbalSources` target that lists the repository's files in the navigator
+
+When the shared xcconfigs change, update the lists in `LucenaXcodeDefaults.cmake` to match; its header lists what is deliberately not carried over. `tools/proj` is the maintainer's reference and isn't edited.
 
 The install tree is the distributable package (`lucena_install_package` in the root `CMakeLists.txt`): the headers (`*.hpp` and `*.inc` only), `lucenaBALConfig.cmake`, its version file (architecture independent), the targets file and `LucenaTargetPlatform.cmake` in `share/lucenaBAL/cmake`, and `LICENSE.md` in `share/doc/lucenaBAL`. `cpack` packs it as `lucenaBAL-<version>.tar.xz` and `.zip`; configure with `-DBUILD_TESTING=OFF` to skip GoogleTest. GoogleTest is fetched with `INSTALL_GTEST` off, so a test build installs, and packs, the same files; the `lbalInstall.FindPackage` test fails if anything else gets installed.
 
