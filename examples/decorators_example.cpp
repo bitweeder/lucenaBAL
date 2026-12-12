@@ -51,7 +51,7 @@ struct LBAL_CLASS_FORCE_EBCO tagged : tag_a, tag_b {
 //	Windows APIs require; elsewhere these expand to the default convention.
 typedef int LBAL_FUNC_CALLBACK_STD(callback_type)(int);
 
-int
+inline int
 LBAL_FUNC_CALL_STD(add_one)(int value) {
   return value + 1;
 }

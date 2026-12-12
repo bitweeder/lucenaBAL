@@ -48,6 +48,16 @@ function (lbal_xcode_test_settings LBAL_target)
 	)
 
 	if (CMAKE_GENERATOR STREQUAL "Xcode")
+		#	`Private/lbalTest.xcconfig`, and two settings the project file
+		#	itself sets at project level (Xcode's recommended-settings upgrade).
+		set_target_properties (
+			${LBAL_target}
+			PROPERTIES
+				XCODE_ATTRIBUTE_GCC_DYNAMIC_NO_PIC NO
+				XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS YES
+				XCODE_ATTRIBUTE_STRING_CATALOG_GENERATE_SYMBOLS YES
+		)
+
 		target_precompile_headers (
 			${LBAL_target}
 			PRIVATE

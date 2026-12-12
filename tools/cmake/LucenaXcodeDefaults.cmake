@@ -44,12 +44,16 @@
 	- Debug: `Debug.xcconfig`
 	- Release: `Release.xcconfig`; `-Os` replaces CMake's `-O3`
 	- RelWithDebInfo: Release's code generation with Debug's debug info, so a
-	  Release problem can be debugged as built
+	  Release problem can be debugged as built, and not stripped on install
 	- MinSizeRel: Release tuned for size: `-Oz` and no loop unrolling
 
 	Deliberately not carried over:
 	- `ENABLE_USER_SCRIPT_SANDBOXING`: it breaks CMake's own script phases
-	  (ZERO_CHECK, `gtest_discover_tests`)
+	  (ZERO_CHECK, `gtest_discover_tests`); `EAGER_COMPILATION_ALLOW_SCRIPTS`
+	  follows from it, so it differs too
+	- a tool's default `INSTALL_PATH` and `SKIP_INSTALL = NO`, which would let
+	  `xcodebuild install` install a test; CMake skips targets without
+	  `install()`
 	- `OBJROOT`, `SYMROOT`, the `Paths.xcconfig` search paths and
 	  `macOS.xcconfig`'s `/usr/local` system search paths: CMake owns the build
 	  layout and finds dependencies itself
@@ -64,9 +68,25 @@
 	  sets its own, and `GCC_PREPROCESSOR_DEFINITIONS` would replace CMake's
 	- Xcode's own defaults, which any Xcode project gets, and C-only settings
 
+	Including this file under the Xcode generator also sets
+	`CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE` to `PRE_TEST`, unless it's
+	already set; see below.
+
 #]]
 
 include_guard (GLOBAL)
+
+#	Xcode links an executable unsigned (`-no_adhoc_codesign`) and signs it only
+#	after the target's post-build scripts have run, and Apple silicon kills an
+#	unsigned executable on launch. `gtest_discover_tests` runs the test binary
+#	from a post-build script by default (`POST_BUILD`), which then fails the
+#	build ("Subprocess killed"). Under Xcode, discover the tests when CTest
+#	runs instead. Set at the including directory's scope, so it reaches every
+#	`gtest_discover_tests` in its subdirectories.
+if (CMAKE_GENERATOR STREQUAL "Xcode"
+		AND NOT DEFINED CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE)
+	set (CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
+endif ()
 
 #	`KEY=VALUE` lists, one per xcconfig section. A value may be a generator
 #	expression.
@@ -133,8 +153,11 @@ set (LUCENA_XCODE_WARNINGS
 #	only matter to Xcode: it passes `-fmodules -fno-cxx-modules`, so C++
 #	sources don't use them, and other generators need no flag. The Objective-C
 #	settings do nothing for C++ and are kept so the lists match the files.
+#
+#	`BUILD_LIBRARY_FOR_DISTRIBUTION` is left out: `Common` sets it, but
+#	a tool resolves it to `NO` (its product type overrides the project level),
+#	and a target-level setting would override that and turn it on.
 set (LUCENA_XCODE_COMMON
-	BUILD_LIBRARY_FOR_DISTRIBUTION=YES
 	SCAN_ALL_SOURCE_FILES_FOR_INCLUDES=YES
 	VALIDATE_PRODUCT=YES
 	VALIDATE_WORKSPACE=YES
@@ -171,7 +194,7 @@ set (LUCENA_XCODE_CONFIGURATIONS
 	"GCC_GENERATE_DEBUGGING_SYMBOLS=$<IF:$<CONFIG:Debug,RelWithDebInfo>,YES,NO>"
 	"DEBUG_INFORMATION_FORMAT=$<IF:$<CONFIG:Debug,RelWithDebInfo>,dwarf-with-dsym,dwarf>"
 	"COPY_PHASE_STRIP=NO"
-	"STRIP_INSTALLED_PRODUCT=$<IF:$<CONFIG:Release,MinSizeRel>,YES,NO>"
+	"STRIP_INSTALLED_PRODUCT=$<IF:$<CONFIG:RelWithDebInfo>,NO,YES>"
 	"ENABLE_NS_ASSERTIONS=$<IF:$<CONFIG:Debug>,YES,NO>"
 )
 

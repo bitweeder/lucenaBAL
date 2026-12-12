@@ -24,7 +24,7 @@
 //	namespace will be something like `::lucena::bal`.
 LBAL_begin_namespace
 
-int
+inline int
 A() {
   return 1;
 }
@@ -33,7 +33,7 @@ A() {
 //	namespace will be something like `::lucena::bal::inline bal_2`.
 LBAL_enter_v_namespace
 
-int
+inline int
 B() {
   return 2;
 }
@@ -49,7 +49,7 @@ LBAL_end_namespace
 //	`::lucena::bal::inline bal_2`.
 LBAL_begin_v_namespace
 
-int
+inline int
 C() {
   return 3;
 }

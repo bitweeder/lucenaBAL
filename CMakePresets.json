@@ -77,5 +77,75 @@
         "outputOnFailure": true
       }
     }
+  ],
+  "workflowPresets": [
+    {
+      "name": "xcode-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "xcode"
+        },
+        {
+          "type": "build",
+          "name": "xcode-debug"
+        },
+        {
+          "type": "test",
+          "name": "xcode-debug"
+        }
+      ]
+    },
+    {
+      "name": "xcode-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "xcode"
+        },
+        {
+          "type": "build",
+          "name": "xcode-release"
+        },
+        {
+          "type": "test",
+          "name": "xcode-release"
+        }
+      ]
+    },
+    {
+      "name": "xcode-relwithdebinfo",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "xcode"
+        },
+        {
+          "type": "build",
+          "name": "xcode-relwithdebinfo"
+        },
+        {
+          "type": "test",
+          "name": "xcode-relwithdebinfo"
+        }
+      ]
+    },
+    {
+      "name": "xcode-minsizerel",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "xcode"
+        },
+        {
+          "type": "build",
+          "name": "xcode-minsizerel"
+        },
+        {
+          "type": "test",
+          "name": "xcode-minsizerel"
+        }
+      ]
+    }
   ]
 }
