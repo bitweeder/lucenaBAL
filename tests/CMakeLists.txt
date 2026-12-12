@@ -92,7 +92,7 @@ target_link_libraries (
       gtest_main
 )
 
-# The hand-made Xcode project's settings, prefix header and packaging
+# The hand-made Xcode project’s settings, prefix header and packaging
 # identity; see `tools/cmake/lbalXcode.cmake`.
 lbal_xcode_test_settings (lbalTest)
 

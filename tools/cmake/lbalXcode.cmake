@@ -49,7 +49,7 @@ function (lbal_xcode_test_settings LBAL_target)
 
 	if (CMAKE_GENERATOR STREQUAL "Xcode")
 		#	`Private/lbalTest.xcconfig`, and two settings the project file
-		#	itself sets at project level (Xcode's recommended-settings upgrade).
+		#	itself sets at project level (Xcode’s recommended-settings upgrade).
 		set_target_properties (
 			${LBAL_target}
 			PROPERTIES

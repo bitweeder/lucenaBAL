@@ -10,13 +10,13 @@
 
 	lucena_apple_target_defaults (<target> [NO_WARNINGS] [NO_HARDENING])
 
-	Gives a target the settings of Lucena's shared Xcode configuration files
+	Gives a target the settings of Lucena’s shared Xcode configuration files
 	(`Common`, `Debug`, `Release`, `macOS`, `Application-POSIX` and
 	`Arch Native.xcconfig`, based on Xcode 27.2), so a project generated with
 	`cmake -G Xcode` behaves like a hand-made one built on them. Does nothing
 	unless `APPLE`.
 
-	FIXME (bitweeder) Nothing here is specific to lucenaBAL; it's a candidate
+	FIXME (bitweeder) Nothing here is specific to lucenaBAL; it’s a candidate
 	for a `LucenaXcode` module in lucenaWorkflows. Keep it free of `LBAL_`
 	names so it can move as is.
 
@@ -27,35 +27,35 @@
 	  `extensive`, Release and MinSizeRel `fast`. (The xcconfigs harden only
 	  Debug, at `extensive`; this is a deliberate change.) `NO_HARDENING` leaves
 	  it out, for targets whose results are decided at configure time.
-	- full LTO (`-flto`, Xcode's `LLVM_LTO = YES`; not CMake's IPO, which gives
+	- full LTO (`-flto`, Xcode’s `LLVM_LTO = YES`; not CMake’s IPO, which gives
 	  `-flto=thin` on AppleClang) in every configuration but Debug. The
 	  xcconfigs turn it on in Debug too, which is taken to be an oversight.
 
 	Everything else only shapes the Xcode project and is set as
 	`XCODE_ATTRIBUTE_*`, which other generators ignore. The keys are the
-	xcconfigs' own, listed below per file so they can be compared with them.
+	xcconfigs’ own, listed below per file so they can be compared with them.
 	`NO_WARNINGS` leaves out the warning keys, for targets built with warnings
 	as errors.
 
 	Settings are made per target, never with `CMAKE_XCODE_ATTRIBUTE_*`, so
-	dependencies built from source (GoogleTest) don't get the warning set.
+	dependencies built from source (GoogleTest) don’t get the warning set.
 
-	The configurations follow CMake's four:
+	The configurations follow CMake’s four:
 	- Debug: `Debug.xcconfig`
-	- Release: `Release.xcconfig`; `-Os` replaces CMake's `-O3`
-	- RelWithDebInfo: Release's code generation with Debug's debug info, so a
+	- Release: `Release.xcconfig`; `-Os` replaces CMake’s `-O3`
+	- RelWithDebInfo: Release’s code generation with Debug’s debug info, so a
 	  Release problem can be debugged as built, and not stripped on install
 	- MinSizeRel: Release tuned for size: `-Oz` and no loop unrolling
 
 	Deliberately not carried over:
-	- `ENABLE_USER_SCRIPT_SANDBOXING`: it breaks CMake's own script phases
+	- `ENABLE_USER_SCRIPT_SANDBOXING`: it breaks CMake’s own script phases
 	  (ZERO_CHECK, `gtest_discover_tests`); `EAGER_COMPILATION_ALLOW_SCRIPTS`
 	  follows from it, so it differs too
-	- a tool's default `INSTALL_PATH` and `SKIP_INSTALL = NO`, which would let
+	- a tool’s default `INSTALL_PATH` and `SKIP_INSTALL = NO`, which would let
 	  `xcodebuild install` install a test; CMake skips targets without
 	  `install()`
 	- `OBJROOT`, `SYMROOT`, the `Paths.xcconfig` search paths and
-	  `macOS.xcconfig`'s `/usr/local` system search paths: CMake owns the build
+	  `macOS.xcconfig`’s `/usr/local` system search paths: CMake owns the build
 	  layout and finds dependencies itself
 	- `CLANG_CXX_LANGUAGE_STANDARD`, `CLANG_CXX_LIBRARY`, `SDKROOT` and
 	  `GCC_VERSION`: CMake sets the language mode (`CXX_STANDARD`), and the
@@ -63,13 +63,13 @@
 	- `GCC_PREFIX_HEADER`: a project names its own (`target_precompile_headers`)
 	- `MACOSX_DEPLOYMENT_TARGET`: give `CMAKE_OSX_DEPLOYMENT_TARGET` when
 	  configuring (a preset can); building for a newer OS than the build machine
-	  makes executables that can't run there
+	  makes executables that can’t run there
 	- preprocessor definitions (`Packaging.xcconfig` and the like): the project
-	  sets its own, and `GCC_PREPROCESSOR_DEFINITIONS` would replace CMake's
-	- Xcode's own defaults, which any Xcode project gets, and C-only settings
+	  sets its own, and `GCC_PREPROCESSOR_DEFINITIONS` would replace CMake’s
+	- Xcode’s own defaults, which any Xcode project gets, and C-only settings
 
 	Including this file under the Xcode generator also sets
-	`CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE` to `PRE_TEST`, unless it's
+	`CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE` to `PRE_TEST`, unless it’s
 	already set; see below.
 
 #]]
@@ -77,11 +77,11 @@
 include_guard (GLOBAL)
 
 #	Xcode links an executable unsigned (`-no_adhoc_codesign`) and signs it only
-#	after the target's post-build scripts have run, and Apple silicon kills an
+#	after the target’s post-build scripts have run, and Apple silicon kills an
 #	unsigned executable on launch. `gtest_discover_tests` runs the test binary
 #	from a post-build script by default (`POST_BUILD`), which then fails the
-#	build ("Subprocess killed"). Under Xcode, discover the tests when CTest
-#	runs instead. Set at the including directory's scope, so it reaches every
+#	build (“Subprocess killed”). Under Xcode, discover the tests when CTest
+#	runs instead. Set at the including directory’s scope, so it reaches every
 #	`gtest_discover_tests` in its subdirectories.
 if (CMAKE_GENERATOR STREQUAL "Xcode"
 		AND NOT DEFINED CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE)
@@ -151,7 +151,7 @@ set (LUCENA_XCODE_WARNINGS
 
 #	`Common.xcconfig`, everything else that applies to a target. Clang modules
 #	only matter to Xcode: it passes `-fmodules -fno-cxx-modules`, so C++
-#	sources don't use them, and other generators need no flag. The Objective-C
+#	sources don’t use them, and other generators need no flag. The Objective-C
 #	settings do nothing for C++ and are kept so the lists match the files.
 #
 #	`BUILD_LIBRARY_FOR_DISTRIBUTION` is left out: `Common` sets it, but
@@ -177,7 +177,7 @@ set (LUCENA_XCODE_COMMON
 	CLANG_ANALYZER_SECURITY_INSECUREAPI_STRCPY=YES
 )
 
-#	`macOS.xcconfig`, `Application-POSIX.xcconfig` and the target's own
+#	`macOS.xcconfig`, `Application-POSIX.xcconfig` and the target’s own
 #	`DEAD_CODE_STRIPPING`; `ARCHS` (`Arch Native.xcconfig`) is added below
 #	unless `CMAKE_OSX_ARCHITECTURES` is set.
 set (LUCENA_XCODE_PLATFORM
@@ -233,7 +233,7 @@ function (lucena_apple_target_defaults LUCENA_target)
 
 	get_target_property (LUCENA_type ${LUCENA_target} TYPE)
 
-	#	Hardening and LTO need Clang with libc++, which Apple's toolchains
+	#	Hardening and LTO need Clang with libc++, which Apple’s toolchains
 	#	always are; gcc on macOS (with libstdc++) is left alone.
 	if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 		if (NOT LUCENA_NO_HARDENING)
@@ -264,7 +264,7 @@ function (lucena_apple_target_defaults LUCENA_target)
 				${LUCENA_target} PRIVATE $<$<NOT:$<CONFIG:Debug>>:-flto>
 			)
 
-			#	An object library isn't linked.
+			#	An object library isn’t linked.
 			if (NOT LUCENA_type STREQUAL "OBJECT_LIBRARY")
 				target_link_options (
 					${LUCENA_target} PRIVATE $<$<NOT:$<CONFIG:Debug>>:-flto>

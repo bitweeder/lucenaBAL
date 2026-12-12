@@ -192,7 +192,7 @@ target_compile_features(
 # Customized packaging boilerplate. A consumer that sets the target property
 # `LBAL_PACKAGING_OVERRIDE` supplies its own identity (product, signature,
 # prefix and description) instead, as `lbalTest` does; defining a macro twice
-# with different values would warn. The build number is the version's tweak,
+# with different values would warn. The build number is the version’s tweak,
 # or `0` without one.
 if (PROJECT_VERSION_TWEAK)
 	set (LBAL_PACKAGING_BUILD "${PROJECT_VERSION_TWEAK}")
@@ -256,11 +256,11 @@ lucena_add_format_targets (
 	The install tree is the distributable package: the headers (`*.hpp` and
 	`*.inc` only, so stray files such as `.DS_Store` stay out), the CMake
 	package files in `share/lucenaBAL/cmake`, and the license, which the NCSA
-	license requires binary distributions to carry. It's the same for every
+	license requires binary distributions to carry. It’s the same for every
 	platform: the version file is architecture independent, and the platform
 	definitions (`LBAL_TARGET_OS_*`, `LBAL_PACKAGING_API`) are added in the
 	build tree as `$<BUILD_INTERFACE:…>` and by `lucenaBALConfig.cmake` in the
-	consumer's own configure, from `LucenaTargetPlatform.cmake`, installed
+	consumer’s own configure, from `LucenaTargetPlatform.cmake`, installed
 	beside it. It must never pick up test components (`LucenaGoogleTest`
 	turns off `INSTALL_GTEST`); the `lbalInstall.FindPackage` test checks the
 	installed file list.
@@ -290,7 +290,7 @@ lucena_install_package (
     subdirectories
 #]]
 
-# The repository's files, listed in the Xcode project's navigator.
+# The repository’s files, listed in the Xcode project’s navigator.
 lbal_add_ide_sources ()
 
 if (${BUILD_TESTING})
