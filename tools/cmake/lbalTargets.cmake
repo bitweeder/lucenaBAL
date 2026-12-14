@@ -1,7 +1,7 @@
 #[[#############################################################################
 
     Lucena Build Abstraction Library
-    “lbalXcode.cmake”
+    “lbalTargets.cmake”
     Copyright © 2026 Lucena
     All Rights Reserved
 
@@ -10,17 +10,19 @@
 
 	The parts of the hand-made Xcode project (`tools/proj/Xcode`) that are
 	specific to lucenaBAL; the shared xcconfig settings are in
-	`LucenaXcodeDefaults.cmake`, included first. The `xcode` preset in
-	`CMakePresets.json` generates the project.
+	`LucenaTargetDefaults.cmake`, included first. Both apply with every
+	generator; the `xcode` preset in `CMakePresets.json` generates the Xcode
+	project.
 
-	Every lucenaBAL target that builds code calls
-	`lucena_apple_target_defaults` (see that file) for the shared settings.
+	Every lucenaBAL target that builds code calls `lucena_target_defaults`
+	(see that file) for the shared settings.
 
-	lbal_xcode_test_settings (<target>)
-		Those settings, plus what `lbalTest-macOS-d` has on top: its prefix header
-		(`lbalTest-prefix-macOS.hpp`, which includes `lbalTestConfig.hpp` and
-		`lucenaBAL.hpp`), precompiled, under Xcode only; and the test’s own
-		packaging identity (`Private/lbalTest.xcconfig`) on every generator.
+	lbal_test_settings (<target>)
+		Those settings, plus what `lbalTest-macOS-d` has on top, with every
+		generator: its prefix header (`lbalTest-prefix-macOS.hpp`, which
+		includes `lbalTestConfig.hpp` and `lucenaBAL.hpp`), precompiled, and the
+		test’s own packaging identity (`Private/lbalTest.xcconfig`). Under
+		Xcode, also the two project-level settings below.
 
 	lbal_add_ide_sources ()
 		With the Xcode generator, a target that builds nothing, `lbalSources`,
@@ -32,8 +34,8 @@
 
 include_guard (GLOBAL)
 
-function (lbal_xcode_test_settings LBAL_target)
-	lucena_apple_target_defaults (${LBAL_target})
+function (lbal_test_settings LBAL_target)
+	lucena_target_defaults (${LBAL_target})
 
 	#	The library’s packaging identity (see the root `CMakeLists.txt`) yields
 	#	to the test’s; a second `-D` with another value would warn.
@@ -57,14 +59,15 @@ function (lbal_xcode_test_settings LBAL_target)
 				XCODE_ATTRIBUTE_ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS YES
 				XCODE_ATTRIBUTE_STRING_CATALOG_GENERATE_SYMBOLS YES
 		)
-
-		target_precompile_headers (
-			${LBAL_target}
-			PRIVATE
-				"${PROJECT_SOURCE_DIR}/tests/lbalTestConfig.hpp"
-				<lucenaBAL/lucenaBAL.hpp>
-		)
 	endif ()
+
+	#	The prefix header, force-included ahead of every source and precompiled.
+	target_precompile_headers (
+		${LBAL_target}
+		PRIVATE
+			"${PROJECT_SOURCE_DIR}/tests/lbalTestConfig.hpp"
+			<lucenaBAL/lucenaBAL.hpp>
+	)
 endfunction ()
 
 function (lbal_add_ide_sources)

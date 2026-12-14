@@ -93,8 +93,8 @@ target_link_libraries (
 )
 
 # The hand-made Xcode project’s settings, prefix header and packaging
-# identity; see `tools/cmake/lbalXcode.cmake`.
-lbal_xcode_test_settings (lbalTest)
+# identity; see `tools/cmake/lbalTargets.cmake`.
+lbal_test_settings (lbalTest)
 
 gtest_discover_tests (lbalTest)
 
@@ -133,7 +133,7 @@ foreach (LBALVIS_TEST IN ITEMS Replace NoReplace)
 endforeach()
 
 foreach (LBALVIS_TARGET IN ITEMS lbalVisibilityLib lbalVisibilityReplace lbalVisibilityNoReplace)
-	lucena_apple_target_defaults (${LBALVIS_TARGET})
+	lucena_target_defaults (${LBALVIS_TARGET})
 endforeach()
 
 set_target_properties (
@@ -394,11 +394,11 @@ if (LBAL_RUN_FALSE_POSITIVE_TESTS)
 				PRIVATE ${LBAL_PROBE_STRICT_OPTIONS} ${LBAL_PROBE_WERROR_OPTIONS}
 		)
 
-		# The Apple and Xcode settings `lbalTest` gets. The compile-only probes
-		# are built with warnings as errors, so they don’t get the Xcode
-		# warning set, which would make every warning a false positive.
-		lucena_apple_target_defaults (${LBAL_FP_TEST})
-		lucena_apple_target_defaults (${LBAL_FP_PROBES} NO_WARNINGS)
+		# The settings of the hand-made Xcode project that `lbalTest` gets. The
+		# compile-only probes are built with warnings as errors, so they don’t
+		# get its warning set, which would make every warning a false positive.
+		lucena_target_defaults (${LBAL_FP_TEST})
+		lucena_target_defaults (${LBAL_FP_PROBES} NO_WARNINGS)
 
 		gtest_discover_tests (${LBAL_FP_TEST} TEST_PREFIX "cxx${LBAL_STD}.")
 	endforeach ()

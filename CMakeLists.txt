@@ -43,6 +43,21 @@ else()
 endif()
 
 
+# The optimization levels of Lucena’s shared Xcode configuration files replace
+# CMake’s per-configuration defaults, for every generator; see the file. Only
+# when lucenaBAL is the top-level project, and not if the user names an
+# override of their own.
+if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+	foreach (LBAL_lang IN ITEMS C CXX)
+		if (NOT DEFINED CMAKE_USER_MAKE_RULES_OVERRIDE
+				AND NOT DEFINED CMAKE_USER_MAKE_RULES_OVERRIDE_${LBAL_lang})
+			set (CMAKE_USER_MAKE_RULES_OVERRIDE_${LBAL_lang}
+				"${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaFlagOverrides.cmake")
+		endif ()
+	endforeach ()
+endif ()
+
+
 project ("lucenaBAL"
 	VERSION ${LBAL_PROXY_VERSION}
 	DESCRIPTION
@@ -54,10 +69,11 @@ project ("lucenaBAL"
 # The shared CMake modules (lucenaWorkflows); see the file.
 include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaBootstrap.cmake")
 
-# Settings that make the generated Xcode project behave like the hand-made one
-# in `tools/proj/Xcode`, some of them for every Apple build; see the files.
-include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaXcodeDefaults.cmake")
-include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/lbalXcode.cmake")
+# The settings of the hand-made Xcode project in `tools/proj/Xcode`, for every
+# target that builds code, on every platform and with every generator; see the
+# files.
+include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaTargetDefaults.cmake")
+include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/lbalTargets.cmake")
 
 # Rejects in-source builds, and sets the project-wide defaults: C++26 (left
 # unset for MSVC-style front ends, MSVC and clang-cl, since the `lucenaBAL`

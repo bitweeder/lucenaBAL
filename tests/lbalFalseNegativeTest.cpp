@@ -124,7 +124,10 @@ check(long real, int state, int smoke, void (*probe)(), const char* token) {
 #undef LBAL_FP_TEST
 #undef LBAL_FP_REQUIRE
 
+//	Declared first, so the definition doesn’t warn as one with no previous
+//	declaration (`-Wmissing-prototypes`, `-Wmissing-declarations`).
 #define LBAL_FP_TEST(LBAL_FP_std_, LBAL_FP_name_)                              \
+  void lbal_fn_probe_##LBAL_FP_std_##_##LBAL_FP_name_();                       \
   void lbal_fn_probe_##LBAL_FP_std_##_##LBAL_FP_name_()
 
 #define LBAL_FP_REQUIRE(LBAL_FP_token_) static_cast<void>(0)
