@@ -173,6 +173,8 @@ The default tests:
   - every `LBAL_(LIB)CPPnn_*` name in `include/lucenaBAL` and `tests/lbalFalseNegativeKnown.hpp` is declared in an overview (the `LBAL_CPPnn_VERSION` constants aside), so a misspelled or retired token in a fixup fails
   - `tests/lbalFalsePositiveTest.cpp` includes exactly one `fragments/lbalFalsePositiveTest-<std>.inc` per overview Standard (the false-negative tests find their Standards from the overviews themselves)
 
+`gtest_discover_tests` lists each gtest executable’s tests by running it right after it’s linked (under Xcode, when CTest runs). `tests/CMakeLists.txt` gives it 60 seconds (`LBAL_GTEST_DISCOVERY_TIMEOUT`) instead of the default 5, since a freshly linked executable can be slow to start on a Windows runner; clang-cl’s `lbalFalsePositiveTest-cxx17` once timed out at 5 with no output.
+
 GoogleTest’s own CMake gives MSVC-style compilers, clang-cl included, `-W4 -WX`, so a new Clang warning in gtest’s sources fails the clang-cl build; that’s why GoogleTest is at v1.18.0 (1.17.0 tripped `-Wcharacter-conversion`). If it happens again, add `/WX-` to the gtest targets (`gtest`, `gtest_main`, `gmock`, `gmock_main`) for Clang with the MSVC front end only.
 
 ### False-positive tests (optional)

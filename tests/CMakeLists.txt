@@ -40,6 +40,14 @@ cmake_minimum_required (VERSION 3.30...4.3.2)
 # at C++17. It also includes CMake’s `GoogleTest` module. See
 # `LucenaGoogleTest.cmake` in lucenaWorkflows.
 include (LucenaGoogleTest)
+
+# `gtest_discover_tests` runs each test executable to list its tests, right
+# after it’s linked (under Xcode, when CTest runs; see
+# `LucenaTargetDefaults.cmake`). Its default limit of 5 seconds is too tight
+# for a freshly linked executable on a Windows runner, which can be slow to
+# start while it’s scanned: clang-cl’s `lbalFalsePositiveTest-cxx17` once ran
+# out of time with no output. A real hang still fails, only later.
+set (LBAL_GTEST_DISCOVERY_TIMEOUT 60)
 lucena_fetch_googletest (VERSION v1.18.0)
 
 
@@ -96,7 +104,7 @@ target_link_libraries (
 # identity; see `tools/cmake/lbalTargets.cmake`.
 lbal_test_settings (lbalTest)
 
-gtest_discover_tests (lbalTest)
+gtest_discover_tests (lbalTest DISCOVERY_TIMEOUT ${LBAL_GTEST_DISCOVERY_TIMEOUT})
 
 # Check the `LBAL_VIS_OVERLOADABLE_FUNC_*` scheme with a real shared library:
 # a client can replace an exported function and still link to the rest; see
@@ -400,7 +408,11 @@ if (LBAL_RUN_FALSE_POSITIVE_TESTS)
 		lucena_target_defaults (${LBAL_FP_TEST})
 		lucena_target_defaults (${LBAL_FP_PROBES} NO_WARNINGS)
 
-		gtest_discover_tests (${LBAL_FP_TEST} TEST_PREFIX "cxx${LBAL_STD}.")
+		gtest_discover_tests (
+			${LBAL_FP_TEST}
+			TEST_PREFIX "cxx${LBAL_STD}."
+			DISCOVERY_TIMEOUT ${LBAL_GTEST_DISCOVERY_TIMEOUT}
+		)
 	endforeach ()
 endif ()
 

@@ -607,5 +607,9 @@ foreach (LBAL_STD IN LISTS LBAL_FN_STANDARDS)
 	#	and report a false negative.
 	lucena_target_defaults (${LBAL_FN_TEST} NO_HARDENING)
 
-	gtest_discover_tests (${LBAL_FN_TEST} TEST_PREFIX "cxx${LBAL_STD}.")
+	gtest_discover_tests (
+		${LBAL_FN_TEST}
+		TEST_PREFIX "cxx${LBAL_STD}."
+		DISCOVERY_TIMEOUT ${LBAL_GTEST_DISCOVERY_TIMEOUT}
+	)
 endforeach ()
