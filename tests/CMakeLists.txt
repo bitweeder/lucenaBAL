@@ -100,8 +100,7 @@ target_link_libraries (
       gtest_main
 )
 
-# The hand-made Xcode project’s settings, prefix header and packaging
-# identity; see `tools/cmake/lbalTargets.cmake`.
+# See `tools/cmake/lbalTargets.cmake`.
 lbal_test_settings (lbalTest)
 
 gtest_discover_tests (lbalTest DISCOVERY_TIMEOUT ${LBAL_GTEST_DISCOVERY_TIMEOUT})
@@ -402,8 +401,7 @@ if (LBAL_RUN_FALSE_POSITIVE_TESTS)
 				PRIVATE ${LBAL_PROBE_STRICT_OPTIONS} ${LBAL_PROBE_WERROR_OPTIONS}
 		)
 
-		# The settings of the hand-made Xcode project that `lbalTest` gets. The
-		# compile-only probes are built with warnings as errors, so they don’t
+		# The compile-only probes are built with warnings as errors, so they don’t
 		# get its warning set, which would make every warning a false positive.
 		lucena_target_defaults (${LBAL_FP_TEST})
 		lucena_target_defaults (${LBAL_FP_PROBES} NO_WARNINGS)

@@ -25,6 +25,12 @@
 #   project; see `apply-settings.sh`'s header for why each rule is there.
 #   - Pages built from Actions (`doxygen.yml`), and the Pages URL as the
 #     repository's website, with its description
+#   lucenaBAL is public. The base script reads the visibility and the owner's
+#   plan each time and applies only what GitHub offers, so on a private
+#   repository it would skip Pages (unpublishing the site), secret scanning
+#   and, on the Free plan, the rulesets; see "Public and private
+#   repositories" in its header. `--visibility public|private` changes the
+#   visibility and applies what fits in one run.
 #   - lucenaWorkflows' shared repository settings (since its v2): head
 #     branches deleted once merged; no wiki or Projects; Dependabot alerts
 #     and security updates, and secret scanning with push protection; and a
@@ -66,7 +72,7 @@ fi
 args=(
 	--pages
 	--description "C++ utility library providing build platform, compiler, and Standard Library feature detection"
-	--homepage "https://bitweeder.github.io/lucenaBAL"
+	--pages-homepage
 )
 
 # The App, unless the arguments name it already.

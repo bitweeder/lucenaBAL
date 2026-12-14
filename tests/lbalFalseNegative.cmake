@@ -601,10 +601,9 @@ foreach (LBAL_STD IN LISTS LBAL_FN_STANDARDS)
 		target_link_libraries (${LBAL_FN_TEST} PRIVATE stdc++exp)
 	endif ()
 
-	#	The settings of the hand-made Xcode project that `lbalTest` gets, but no
-	#	hardening mode: the tokens to force come from the `try_compile`s above,
-	#	which don’t have it, and with it a forced `HARDENED_*` probe would pass
-	#	and report a false negative.
+	#	This is run without hardening: the tokens to force come from the
+	#	`try_compile`s above, which don’t have it, and with it a forced
+	#	`HARDENED_*` probe would pass and report a false negative.
 	lucena_target_defaults (${LBAL_FN_TEST} NO_HARDENING)
 
 	gtest_discover_tests (
