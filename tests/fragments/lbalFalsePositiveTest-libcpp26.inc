@@ -1293,7 +1293,9 @@ LBAL_FP_TEST(LIBCPP26, HARDENED_BASIC_STACKTRACE) {
   [[maybe_unused]]
   std::size_t i = lbal_fp_libcpp26::out_of_range_index();
 
-  LBAL_FP_EXPECT_HARDENED((void)st[st.size() + i]);
+  LBAL_FP_EXPECT_HARDENED(
+      (void)st[static_cast<std::stacktrace::size_type>(st.size() + i)]
+  );
 #endif
 }
 
@@ -1444,7 +1446,7 @@ LBAL_FP_TEST(LIBCPP26, HARDENED_SHARED_PTR_ARRAY) {
   [[maybe_unused]]
   std::size_t i = lbal_fp_libcpp26::out_of_range_index();
 
-  LBAL_FP_EXPECT_HARDENED((void)p[i]);
+  LBAL_FP_EXPECT_HARDENED((void)p[static_cast<std::ptrdiff_t>(i)]);
 #endif
 }
 

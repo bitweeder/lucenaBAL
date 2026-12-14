@@ -1,0 +1,151 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 30,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "xcode",
+      "displayName": "Xcode",
+      "description": "An Xcode project that behaves like the hand-made one in tools/proj/Xcode; see tools/cmake/LucenaTargetDefaults.cmake and lbalTargets.cmake. The deployment target matches macOS.xcconfig.",
+      "generator": "Xcode",
+      "binaryDir": "${sourceDir}/build/xcode",
+      "cacheVariables": {
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "27.2"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "xcode-debug",
+      "configurePreset": "xcode",
+      "configuration": "Debug"
+    },
+    {
+      "name": "xcode-release",
+      "configurePreset": "xcode",
+      "configuration": "Release"
+    },
+    {
+      "name": "xcode-relwithdebinfo",
+      "configurePreset": "xcode",
+      "configuration": "RelWithDebInfo"
+    },
+    {
+      "name": "xcode-minsizerel",
+      "configurePreset": "xcode",
+      "configuration": "MinSizeRel"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "xcode-debug",
+      "configurePreset": "xcode",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "xcode-release",
+      "configurePreset": "xcode",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "xcode-relwithdebinfo",
+      "configurePreset": "xcode",
+      "configuration": "RelWithDebInfo",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "xcode-minsizerel",
+      "configurePreset": "xcode",
+      "configuration": "MinSizeRel",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "xcode-debug",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "xcode"
+        },
+        {
+          "type": "build",
+          "name": "xcode-debug"
+        },
+        {
+          "type": "test",
+          "name": "xcode-debug"
+        }
+      ]
+    },
+    {
+      "name": "xcode-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "xcode"
+        },
+        {
+          "type": "build",
+          "name": "xcode-release"
+        },
+        {
+          "type": "test",
+          "name": "xcode-release"
+        }
+      ]
+    },
+    {
+      "name": "xcode-relwithdebinfo",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "xcode"
+        },
+        {
+          "type": "build",
+          "name": "xcode-relwithdebinfo"
+        },
+        {
+          "type": "test",
+          "name": "xcode-relwithdebinfo"
+        }
+      ]
+    },
+    {
+      "name": "xcode-minsizerel",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "xcode"
+        },
+        {
+          "type": "build",
+          "name": "xcode-minsizerel"
+        },
+        {
+          "type": "test",
+          "name": "xcode-minsizerel"
+        }
+      ]
+    }
+  ]
+}

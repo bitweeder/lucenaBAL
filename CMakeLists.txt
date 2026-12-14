@@ -43,6 +43,21 @@ else()
 endif()
 
 
+# The optimization levels of Lucena’s shared Xcode configuration files replace
+# CMake’s per-configuration defaults, for every generator; see the file. Only
+# when lucenaBAL is the top-level project, and not if the user names an
+# override of their own.
+if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+	foreach (LBAL_lang IN ITEMS C CXX)
+		if (NOT DEFINED CMAKE_USER_MAKE_RULES_OVERRIDE
+				AND NOT DEFINED CMAKE_USER_MAKE_RULES_OVERRIDE_${LBAL_lang})
+			set (CMAKE_USER_MAKE_RULES_OVERRIDE_${LBAL_lang}
+				"${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaFlagOverrides.cmake")
+		endif ()
+	endforeach ()
+endif ()
+
+
 project ("lucenaBAL"
 	VERSION ${LBAL_PROXY_VERSION}
 	DESCRIPTION
@@ -53,6 +68,12 @@ project ("lucenaBAL"
 
 # The shared CMake modules (lucenaWorkflows); see the file.
 include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaBootstrap.cmake")
+
+# The settings of the hand-made Xcode project in `tools/proj/Xcode`, for every
+# target that builds code, on every platform and with every generator; see the
+# files.
+include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaTargetDefaults.cmake")
+include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/lbalTargets.cmake")
 
 # Rejects in-source builds, and sets the project-wide defaults: C++26 (left
 # unset for MSVC-style front ends, MSVC and clang-cl, since the `lucenaBAL`
@@ -184,18 +205,30 @@ target_compile_features(
   INTERFACE
     $<$<NOT:${LUCENA_MSVC_FRONTEND}>:cxx_std_26>)
 
-# Customized packaging boilerplate
+# Customized packaging boilerplate. A consumer that sets the target property
+# `LBAL_PACKAGING_OVERRIDE` supplies its own identity (product, signature,
+# prefix and description) instead, as `lbalTest` does; defining a macro twice
+# with different values would warn. The build number is the version’s tweak,
+# or `0` without one.
+if (PROJECT_VERSION_TWEAK)
+	set (LBAL_PACKAGING_BUILD "${PROJECT_VERSION_TWEAK}")
+else ()
+	set (LBAL_PACKAGING_BUILD 0)
+endif ()
+
+set (LBAL_PACKAGING_IDENTITY "$<NOT:$<BOOL:$<TARGET_PROPERTY:LBAL_PACKAGING_OVERRIDE>>>")
+
 target_compile_definitions (
 	${PROJECT_NAME}
 	INTERFACE
-		LBAL_PACKAGING_PRODUCT_IDENTIFIER="${CMAKE_PROJECT_NAME}"
-		LBAL_PACKAGING_SIGNATURE="lbal"
+		"$<${LBAL_PACKAGING_IDENTITY}:LBAL_PACKAGING_PRODUCT_IDENTIFIER=\"${CMAKE_PROJECT_NAME}\">"
+		"$<${LBAL_PACKAGING_IDENTITY}:LBAL_PACKAGING_SIGNATURE=\"lbal\">"
 		LBAL_PACKAGING_COPYRIGHT_HOLDER="Lucena"
 		LBAL_PACKAGING_COPYRIGHT_DATE="2019-2026"
 		LBAL_PACKAGING_PRODUCT_DOMAIN="com.lucena"
-		LBAL_PACKAGING_PREFIX="lbal"
-		LBAL_PACKAGING_DESCRIPTION="${CMAKE_PROJECT_DESCRIPTION}"
-		LBAL_PACKAGING_BUILD="${PROJECT_VERSION_TWEAK}"
+		"$<${LBAL_PACKAGING_IDENTITY}:LBAL_PACKAGING_PREFIX=\"lbal\">"
+		"$<${LBAL_PACKAGING_IDENTITY}:LBAL_PACKAGING_DESCRIPTION=\"${CMAKE_PROJECT_DESCRIPTION}\">"
+		LBAL_PACKAGING_BUILD="${LBAL_PACKAGING_BUILD}"
 		LBAL_PACKAGING_VERSION="${PROJECT_VERSION}"
 		$<$<CONFIG:DEBUG>:LBAL_CONFIG_debug=1>
 )
@@ -239,11 +272,11 @@ lucena_add_format_targets (
 	The install tree is the distributable package: the headers (`*.hpp` and
 	`*.inc` only, so stray files such as `.DS_Store` stay out), the CMake
 	package files in `share/lucenaBAL/cmake`, and the license, which the NCSA
-	license requires binary distributions to carry. It's the same for every
+	license requires binary distributions to carry. It’s the same for every
 	platform: the version file is architecture independent, and the platform
 	definitions (`LBAL_TARGET_OS_*`, `LBAL_PACKAGING_API`) are added in the
 	build tree as `$<BUILD_INTERFACE:…>` and by `lucenaBALConfig.cmake` in the
-	consumer's own configure, from `LucenaTargetPlatform.cmake`, installed
+	consumer’s own configure, from `LucenaTargetPlatform.cmake`, installed
 	beside it. It must never pick up test components (`LucenaGoogleTest`
 	turns off `INSTALL_GTEST`); the `lbalInstall.FindPackage` test checks the
 	installed file list.
@@ -272,6 +305,9 @@ lucena_install_package (
 #[[#############################################################################
     subdirectories
 #]]
+
+# The repository’s files, listed in the Xcode project’s navigator.
+lbal_add_ide_sources ()
 
 if (${BUILD_TESTING})
   add_subdirectory (tests)
