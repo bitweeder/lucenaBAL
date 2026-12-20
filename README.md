@@ -169,7 +169,6 @@ CI always runs this suite too: on `main` at `latest`, plus any older Standards s
 
 _Roughly in order of precedence:_
 - confirm the false-positive tests written ahead of compiler support (marked `SEEME`) once compilers implement those features
-- generate nicer-looking IDE project files
 
 A more formal action items list will be maintained on our [GitHub issues page](https://github.com/bitweeder/lucenaBAL/issues).
 

@@ -1,0 +1,28 @@
+---
+# Lucena Build Abstraction Library
+# “visibility.yml”
+# Copyright © 2026 Lucena
+# All Rights Reserved
+#
+# This file is distributed under the University of Illinois Open Source
+# License. See LICENSE.md for details.
+#
+# lucenaBAL is public. If it's ever made private and then public again, this
+# opens an issue saying to run `tools/settings/apply.sh` again, with
+# lucenaWorkflows' `visibility-changed.yml`: a public repository is offered
+# settings a private one isn't. It changes no settings itself. Nothing fires
+# when a repository is made private; `tools/settings/apply.sh --visibility
+# private` makes that change and applies what fits.
+
+name: Visibility
+
+on:
+  public:
+
+permissions: {}
+
+jobs:
+  notice:
+    uses: bitweeder/lucenaWorkflows/.github/workflows/visibility-changed.yml@v2
+    permissions:
+      issues: write

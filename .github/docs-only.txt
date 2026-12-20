@@ -16,6 +16,7 @@
 .github/workflows/doxygen.yml
 .github/workflows/release.yml
 .github/workflows/version.yml
+.github/workflows/visibility.yml
 
 .github/dependabot.yml
 .github/ISSUE_TEMPLATE/*
