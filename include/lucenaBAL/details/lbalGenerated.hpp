@@ -16,6 +16,6 @@
 
 #define LBAL_version_major 3
 #define LBAL_version_minor 0
-#define LBAL_version_patch 4
+#define LBAL_version_patch 5
 
 #define LBAL_abi_version 2
