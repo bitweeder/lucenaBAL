@@ -18,8 +18,9 @@
 
 //  templates
 template <typename T>
-T someTemplate1(T a) {
-    return a;
+T
+someTemplate1(T a) {
+  return a;
 }
 
 //  declarations

@@ -1,24 +1,13 @@
 ---
 # Lucena Build Abstraction Library
 # “release.yml”
-# Copyright © 2026 Lucena
-# All Rights Reserved
 #
-# This file is distributed under the University of Illinois Open Source
-# License. See LICENSE.md for details.
-#
-# Cuts a release, run by hand from the Actions tab (`workflow_dispatch`),
-# through lucenaWorkflows’ `tag-release.yml`. With a version, it sets `main` to
-# that version (`lbalVersion.cmake` and the regenerated `lbalGenerated.hpp`)
-# and commits it; without one, it releases `main`’s current version. Either
-# way it then tags that commit `v<version>` and pushes the tag, which starts
-# `main.yml`: the build matrix, the package, and the draft release, which the
-# maintainer reviews and publishes. Try `dry_run` first.
-#
-# Versions are set here, not by tagging a commit by hand, because a tag can’t
-# carry a version commit made after it. The tag ruleset lets only the release
-# App (and administrators) create `v*` tags, and `main.yml` fails a tag that
-# doesn’t match the version in the source.
+# Cuts a release, run by hand from the Actions tab: with a version, sets
+# `main` to it and commits; without one, releases the current
+# version. Either way it tags the commit `v<version>`, which starts
+# `main.yml`’s release build. Try `dry_run` first. Cut releases here, not by
+# tagging by hand: the tag ruleset lets only the release App create `v*`
+# tags, and `main.yml` fails a tag that doesn’t match the source’s version.
 
 name: Release
 
@@ -38,20 +27,20 @@ on:
 
 permissions: {}
 
-# Shared with `version.yml`, so only one of them changes the version at a time.
 concurrency:
-  group: lbal-version-main
+  group: version-main
   cancel-in-progress: false
 
 jobs:
   release:
     uses: bitweeder/lucenaWorkflows/.github/workflows/tag-release.yml@v2
     with:
-      version-file: tools/cmake/lbalVersion.cmake
+      version-file: cmake/Version.cmake
       version: ${{ inputs.version }}
       dry-run: ${{ inputs.dry_run }}
+      main-branch: main
     secrets:
-      app-client-id: ${{ secrets.LBAL_RELEASE_APP_CLIENT_ID }}
-      app-private-key: ${{ secrets.LBAL_RELEASE_APP_PRIVATE_KEY }}
+      app-client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
 ...

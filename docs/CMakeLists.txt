@@ -1,7 +1,7 @@
 #[[#############################################################################
 
 	Lucena Build Abstraction Library
-	“doc/CMakeLists.txt”
+	“docs/CMakeLists.txt”
 	Copyright © 2018-2026 Lucena
 	All Rights Reserved
 
@@ -27,7 +27,8 @@ file (
 set (DOXYGEN_INPUT_PATHS "${PROJECT_SOURCE_DIR}/include")
 set (DOXYGEN_EXCLUDE_PATHS "")
 set (DOXYGEN_PATH_STRIP_PREFIX "${PROJECT_SOURCE_DIR}")
-set (DOXYGEN_OUTPUT_PATH "${CMAKE_CURRENT_BINARY_DIR}/doxygen")
+# `docs.yml` publishes `html/` as the site.
+set (DOXYGEN_OUTPUT_PATH "${CMAKE_CURRENT_BINARY_DIR}")
 set (DOXYGEN_EXAMPLES_PATH "${PROJECT_SOURCE_DIR}/examples")
 set (DOXYGEN_INDEX_FILE "${DOXYGEN_OUTPUT_PATH}/html/index.html")
 set (DOXYFILE_IN "${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile.in")
@@ -48,6 +49,11 @@ add_custom_command (
 		"${LBAL_PUBLIC_HEADERS}"
 	COMMAND
 		"${DOXYGEN_EXECUTABLE}" "${DOXYFILE_OUT}"
+	# The site’s home page used to be `html/index.html`; keep links to it working.
+	COMMAND
+		"${CMAKE_COMMAND}" -E make_directory "${DOXYGEN_OUTPUT_PATH}/html/html"
+	COMMAND
+		"${CMAKE_COMMAND}" -E copy "${CMAKE_CURRENT_SOURCE_DIR}/redirect.html" "${DOXYGEN_OUTPUT_PATH}/html/html/index.html"
 	MAIN_DEPENDENCY
 		${DOXYFILE_OUT}
 		${DOXYFILE_IN}
@@ -56,6 +62,6 @@ add_custom_command (
 )
 
 add_custom_target (
-	Doxygen
+	lucenaBALDocs
 		ALL DEPENDS "${DOXYGEN_INDEX_FILE}"
 )

@@ -1,31 +1,17 @@
 ---
 # Lucena Build Abstraction Library
 # “version.yml”
-# Copyright © 2026 Lucena
-# All Rights Reserved
 #
-# This file is distributed under the University of Illinois Open Source
-# License. See LICENSE.md for details.
-#
-# Bumps lucenaBAL’s version when a pull request is merged into `main`, and
-# commits it with the regenerated `lbalGenerated.hpp`, through lucenaWorkflows’
-# `bump-version.yml`. The patch number goes up unless the pull request has one
-# of these labels:
-#   version:major   bump the major version
-#   version:minor   bump the minor version
-#   version:none    leave the version alone
-# A merge that changes only documentation (`.github/docs-only.txt`) leaves the
-# version alone too. Releases set their version through `release.yml` instead.
-#
-# It runs on pushes to `main`, and bumps only a push that merged a pull
-# request, found through the API: direct pushes, and its own bump commits and
-# `release.yml`’s, are left alone. It doesn’t use `pull_request_target`, which
-# GitHub blocks on public repositories by default. Run it by hand
-# (`workflow_dispatch`) to bump a merge whose bump failed or was missed.
-#
-# It pushes as the release GitHub App (secrets `LBAL_RELEASE_APP_CLIENT_ID`
-# and `LBAL_RELEASE_APP_PRIVATE_KEY`), which the `main` ruleset lets bypass
-# it; its pushes also start `main.yml`, unlike `GITHUB_TOKEN`’s.
+# Bumps the version in `cmake/Version.cmake` when a pull request is merged into
+# `main`, with lucenaWorkflows’ `bump-version.yml`: the patch
+# number, unless the pull request is labeled `version:major`, `version:minor`
+# or `version:none`, or changes only documentation. It runs on pushes to
+# `main` and bumps only a push that merged a pull request:
+# direct pushes, and its own bump and release commits, are left alone. (It
+# doesn’t use `pull_request_target`, which GitHub blocks on public
+# repositories by default.) Run it by hand to bump a merge whose bump failed.
+# It pushes as the release App (secrets `RELEASE_APP_CLIENT_ID` and
+# `RELEASE_APP_PRIVATE_KEY`).
 
 name: Version
 
@@ -50,7 +36,7 @@ permissions: {}
 # Shared with `release.yml`, so only one of them changes the version at a time;
 # queued, not cancelled, so back-to-back merges each get their bump.
 concurrency:
-  group: lbal-version-main
+  group: version-main
   cancel-in-progress: false
 
 jobs:
@@ -60,10 +46,11 @@ jobs:
       contents: read
       pull-requests: read
     with:
-      version-file: tools/cmake/lbalVersion.cmake
+      version-file: cmake/Version.cmake
+      main-branch: main
       bump: ${{ inputs.bump }}
     secrets:
-      app-client-id: ${{ secrets.LBAL_RELEASE_APP_CLIENT_ID }}
-      app-private-key: ${{ secrets.LBAL_RELEASE_APP_PRIVATE_KEY }}
+      app-client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
 ...

@@ -10,7 +10,7 @@
 
 	The parts of the hand-made Xcode project (`tools/proj/Xcode`) that are
 	specific to lucenaBAL; the shared xcconfig settings are in
-	`LucenaTargetDefaults.cmake`, included first. Both apply with every
+	lucenaWorkflows’ `LucenaTargetDefaults`, included first. Both apply with every
 	generator; the `xcode` preset in `CMakePresets.json` generates the Xcode
 	project.
 
@@ -89,7 +89,7 @@ function (lbal_add_ide_sources)
 			${PROJECT_SOURCE_DIR}/examples/*.cpp
 			${PROJECT_SOURCE_DIR}/examples/*.hpp
 			${PROJECT_SOURCE_DIR}/examples/CMakeLists.txt
-			${PROJECT_SOURCE_DIR}/tools/cmake/*
+			${PROJECT_SOURCE_DIR}/cmake/*
 			${PROJECT_SOURCE_DIR}/docs/CMakeLists.txt
 			${PROJECT_SOURCE_DIR}/docs/Doxyfile.in
 	)

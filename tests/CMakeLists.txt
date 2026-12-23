@@ -43,7 +43,7 @@ include (LucenaGoogleTest)
 
 # `gtest_discover_tests` runs each test executable to list its tests, right
 # after it’s linked (under Xcode, when CTest runs; see
-# `LucenaTargetDefaults.cmake`). Its default limit of 5 seconds is too tight
+# lucenaWorkflows’ `LucenaTargetDefaults`). Its default limit of 5 seconds is too tight
 # for a freshly linked executable on a Windows runner, which can be slow to
 # start while it’s scanned: clang-cl’s `lbalFalsePositiveTest-cxx17` once ran
 # out of time with no output. A real hang still fails, only later.
@@ -100,7 +100,7 @@ target_link_libraries (
       gtest_main
 )
 
-# See `tools/cmake/lbalTargets.cmake`.
+# See `cmake/lbalTargets.cmake`.
 lbal_test_settings (lbalTest)
 
 gtest_discover_tests (lbalTest DISCOVERY_TIMEOUT ${LBAL_GTEST_DISCOVERY_TIMEOUT})
