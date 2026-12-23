@@ -37,17 +37,11 @@ cmake_minimum_required (VERSION 3.30...4.3.2)
 # with the `lucenaBAL` interface’s `/std:c++latest`, so `lbalTest` would get
 # both (warning D9025). Every target here that uses GoogleTest chooses its own
 # mode, from `lucenaBAL` or from `CXX_STANDARD`; GoogleTest itself still builds
-# at C++17. It also includes CMake’s `GoogleTest` module. See
-# `LucenaGoogleTest.cmake` in lucenaWorkflows.
+# at C++17. The module also has
+# `lucena_discover_tests`, used below. See `LucenaGoogleTest.cmake` in
+# lucenaWorkflows.
 include (LucenaGoogleTest)
 
-# `gtest_discover_tests` runs each test executable to list its tests, right
-# after it’s linked (under Xcode, when CTest runs; see
-# lucenaWorkflows’ `LucenaTargetDefaults`). Its default limit of 5 seconds is too tight
-# for a freshly linked executable on a Windows runner, which can be slow to
-# start while it’s scanned: clang-cl’s `lbalFalsePositiveTest-cxx17` once ran
-# out of time with no output. A real hang still fails, only later.
-set (LBAL_GTEST_DISCOVERY_TIMEOUT 60)
 lucena_fetch_googletest (VERSION v1.18.0)
 
 
@@ -73,19 +67,8 @@ target_include_directories (
 
 # The language mode comes from the `lucenaBAL` interface (`cxx_std_26`, or
 # `/std:c++latest` on MSVC); only the warning and conformance options are
-# added here. Options key on the front end, not the compiler: clang-cl reports
-# the `Clang` compiler ID but takes MSVC-style options, and reads `-Wall` as
-# `-Weverything`.
-target_compile_options (
-  lbalTest
-  PRIVATE
-    $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/Zc:__cplusplus>
-    $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/W4>
-    # Sources are UTF-8; without this, MSVC reads them in the system code page.
-    $<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/utf-8>
-    $<$<AND:$<CXX_COMPILER_ID:GNU,Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>:-Wall>
-    $<$<AND:$<CXX_COMPILER_ID:GNU,Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>:-pedantic>
-)
+# added here, from lucenaWorkflows’ `LucenaTargetDefaults`.
+target_compile_options (lbalTest PRIVATE ${LUCENA_BASE_OPTIONS})
 
 target_compile_definitions (
 	lbalTest
@@ -103,7 +86,7 @@ target_link_libraries (
 # See `cmake/lbalTargets.cmake`.
 lbal_test_settings (lbalTest)
 
-gtest_discover_tests (lbalTest DISCOVERY_TIMEOUT ${LBAL_GTEST_DISCOVERY_TIMEOUT})
+lucena_discover_tests (lbalTest)
 
 # Check the `LBAL_VIS_OVERLOADABLE_FUNC_*` scheme with a real shared library:
 # a client can replace an exported function and still link to the rest; see
@@ -406,11 +389,7 @@ if (LBAL_RUN_FALSE_POSITIVE_TESTS)
 		lucena_target_defaults (${LBAL_FP_TEST})
 		lucena_target_defaults (${LBAL_FP_PROBES} NO_WARNINGS)
 
-		gtest_discover_tests (
-			${LBAL_FP_TEST}
-			TEST_PREFIX "cxx${LBAL_STD}."
-			DISCOVERY_TIMEOUT ${LBAL_GTEST_DISCOVERY_TIMEOUT}
-		)
+		lucena_discover_tests (${LBAL_FP_TEST} TEST_PREFIX "cxx${LBAL_STD}.")
 	endforeach ()
 endif ()
 

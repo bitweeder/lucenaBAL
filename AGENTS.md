@@ -8,7 +8,7 @@ lucenaBAL is a **header-only, preprocessor-only** C++ library (C++11+) that norm
 
 C++26 and C++2d tokens rely mostly on self-reporting via `<version>` and predefined macros, with fixups added as implementations are tested, so false positives and negatives are expected there. The optional false-positive and false-negative tests exist to find them.
 
-The repository follows the [lucenaRepoT](https://github.com/bitweeder/lucenaRepoT) Copier template (answers in `tools/.copier-answers.yml`), and is meant to be its reference example. Its CI and CMake modules come from [lucenaWorkflows](https://github.com/bitweeder/lucenaWorkflows) at `v2`. The files in `.github/workflows/`, `.github/dependabot.yml`, `cmake/LucenaBootstrap.cmake`, `tools/settings/apply.sh`, `tools/copier-update.sh`, `.gitattributes` and `.clang-format` are exactly what the template renders, so never edit them here: change the template, or the answers, and run `tools/copier-update.sh` (`--data <question>=<answer>` changes an answer). A change to how lucenaBAL builds, tests, packs or runs CI usually belongs in lucenaWorkflows, where every project gets it; keep only what’s specific to lucenaBAL here.
+The repository follows the [lucenaRepoT](https://github.com/bitweeder/lucenaRepoT) Copier template (answers in `tools/.copier-answers.yml`), and is meant to be its reference example. Its CI and CMake modules come from [lucenaWorkflows](https://github.com/bitweeder/lucenaWorkflows) at `v2`. The files in `.github/workflows/`, `.github/dependabot.yml`, `cmake/LucenaBootstrap.cmake`, `tools/settings/apply.sh`, `tools/copier-update.sh`, `.gitattributes`, `.shellcheckrc` and `.clang-format` are exactly what the template renders, so never edit them here: change the template, or the answers, and run `tools/copier-update.sh` (`--data <question>=<answer>` changes an answer). A change to how lucenaBAL builds, tests, packs or runs CI usually belongs in lucenaWorkflows, where every project gets it; keep only what’s specific to lucenaBAL here.
 
 ## Where the details are
 
@@ -45,7 +45,7 @@ The configure step fetches lucenaWorkflows’ CMake modules (functions `lucena_*
 cmake -DCMAKE_BUILD_TYPE=Release -S . -B build      # configure (add -DLBAL_BUILD_DOCS=ON for Doxygen docs)
 cmake --build build                                  # builds tests/lbalTest (fetches GoogleTest v1.18.0)
 ctest --test-dir build                               # or: cmake --build build --target test
-ctest --test-dir build -R <regex>                    # single test (gtest_discover_tests names, e.g. lbalTest.Validation)
+ctest --test-dir build -R <regex>                    # single test (names as `ctest -N` lists them, e.g. lbalTest.Validation)
 ./build/tests/lbalTest --gtest_filter='lbalTest.*'   # run the gtest binary directly
 cmake --build build --target lucenaBALDocs           # docs, with -DLBAL_BUILD_DOCS=ON (output: build/docs/html)
 ctest --test-dir build -R '^cxx'                     # optional false-positive and false-negative tests
@@ -57,7 +57,7 @@ cmake --build build --target install                 # install headers + CMake c
 
 Don’t configure two build directories at the same time: configure writes `include/lucenaBAL/details/lbalGenerated.hpp` into the source tree, so concurrent configures race on it.
 
-With a multi-config generator (Visual Studio, Xcode, Ninja Multi-Config), pass the configuration to both steps, e.g. `cmake --build build --config Release` and `ctest --test-dir build -C Release`. Without `-C`, `ctest` reports `lbalTokenCoverage` as “not available without configuration” and `gtest_discover_tests` registers no tests at all. CI passes `-C` on every platform.
+With a multi-config generator (Visual Studio, Xcode, Ninja Multi-Config), pass the configuration to both steps, e.g. `cmake --build build --config Release` and `ctest --test-dir build -C Release`. Without `-C`, `ctest` reports `lbalTokenCoverage` as “not available without configuration” and no gtest tests are registered at all. CI passes `-C` on every platform.
 
 ## Tokens
 
@@ -73,6 +73,6 @@ Token values are the SD-6 date value (e.g. `201707L`) when the feature is availa
 - Sources are UTF-8, and the license headers and comments use non-ASCII punctuation. MSVC reads files without a BOM in the system code page unless it’s given `/utf-8`, so every MSVC test target passes `/utf-8` (see `tests/CMakeLists.txt`). Put non-ASCII characters in string or character literals only where the encoding itself is under test; elsewhere use `\u` escapes.
 - Style comes from `.clang-format`. Long `#if` conditions are wrapped with aligned trailing `\`.
 - `.clang-format` inserts digit separators in integer literals, including in `#if` lines, where they break C++11 mode. Wrap such lines in `// clang-format off` / `// clang-format on`.
-- `format-dry` fails when any lintable file needs formatting, generated fragments included. Regenerated files may not be clang-format clean, so run `format` (or ask the maintainer to) after an import.
+- `format-dry` fails when any lintable file needs formatting, generated fragments included, and CI runs it. Regenerated files may not be clang-format clean, so run `format` (or ask the maintainer to) after an import.
 - Only WG21 proposals with SD-6 tokens are generally tracked. Proprietary tokens are added only where an official one is missing, and are deprecated once SD-6 assigns one.
 - License: University of Illinois/NCSA. Keep the existing file header blocks.
