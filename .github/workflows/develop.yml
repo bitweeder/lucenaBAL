@@ -6,8 +6,9 @@
 # every push to a branch whose name starts with `develop`, optionally after
 # one prefix such as a user name (`bitweeder/develop-feature`), lints the
 # workflows and the `*.sh` scripts (lucenaWorkflows’ `lint.yml`)
-# and runs the build-and-test matrix. It publishes nothing but failing
-# tests’ logs. Other branches run no CI.
+# and runs the build-and-test matrix. It makes and checks the same packages
+# as `main.yml`, so a packaging problem shows before the merge, but releases
+# nothing. Other branches run no CI.
 #
 # A branch that differs from `main` only in documentation skips
 # lint and the matrix. `CI Result` is the one check to require. Run the
@@ -60,6 +61,11 @@ jobs:
       extra-targets: |
         lbalFalsePositiveProbes
       check-format: true
+      package: linux64-gcc-libstdcpp
+      consumer-dir: tests/install
+      consumer-executable: lbalInstallConsumer
+      consumer-args: |
+        -DLBAL_EXPECTED_API=X11
 
   result:
     name: CI Result

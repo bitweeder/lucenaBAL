@@ -16,6 +16,10 @@
 # maintainer reviews and publishes, from that run’s packages. It tests
 # the commit only if no run on `main` has.
 #
+# A merge that isn’t released, or the version bump after it, is skipped when
+# its files already passed on the pull request’s branch (`develop.yml`), so
+# that has to test at least what this does.
+#
 # A push that changes only documentation (`.github/docs-only.txt`) skips the
 # matrix and lint, and so does a merge that `version.yml` will bump: the bump
 # commit’s run tests the same tree a minute later. `CI Result` is the one
@@ -54,8 +58,10 @@ jobs:
     with:
       main-branch: main
       default-bump: patch
+      tag-labeled: true
       reuse-main-run: true
       version-file: cmake/Version.cmake
+      branch-workflow: .github/workflows/develop.yml
 
   lint:
     needs: changes
