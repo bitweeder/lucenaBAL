@@ -5,7 +5,9 @@
 # Rebuilds the Doxygen docs and publishes them to GitHub Pages whenever a push
 # to `main` changes what they’re built from. The repository’s
 # Pages source must be “GitHub Actions” (`tools/settings/apply.sh` sets it).
-# Run it by hand to rebuild anyway.
+# A merge that `version.yml` will bump is left to the bump commit a minute
+# later, so the docs are published once, with the new version. Run it by hand
+# to rebuild anyway, e.g. if the bump failed.
 
 name: Docs
 
@@ -31,7 +33,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  changes:
+    uses: bitweeder/lucenaWorkflows/.github/workflows/changes.yml@v2
+    permissions:
+      contents: read
+      pull-requests: read
+    with:
+      main-branch: main
+      default-bump: patch
+      tag-labeled: true
+
   docs:
+    needs: changes
+    if: needs.changes.outputs.deferred != 'true'
     uses: bitweeder/lucenaWorkflows/.github/workflows/doxygen-pages.yml@v2
     permissions:
       contents: read

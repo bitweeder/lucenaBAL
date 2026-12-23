@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v1.4.0
+_commit: v1.5.0
 _src_path: gh:bitweeder/lucenaRepoT
 check_pins: false
 ci_check_format: true
@@ -25,6 +25,7 @@ ci_main_configure_args: '-DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
     || ''latest'' }}
 
     '
+ci_skip_tested_merges: true
 copyright_holder: Lucena
 copyright_year: '2018'
 cxx_standard: 26
