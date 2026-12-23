@@ -1,29 +1,22 @@
 ---
 # Lucena Build Abstraction Library
 # “main.yml”
-# Copyright © 2024-2026 Lucena
-# All Rights Reserved
 #
-# This file is distributed under the University of Illinois Open Source
-# License. See LICENSE.md for details.
+# Continuous integration for `main` and release tags.
+# Runs the build-and-test matrix (lucenaWorkflows’ `cmake-matrix.yml`)
+# and makes the one distributable package, which is the same for every
+# platform,
+# checking it with the `tests/install` consumer where there is one. A `v*`
+# tag also creates a draft release holding the packages, which the
+# maintainer reviews and publishes.
+# It also lints the workflows and the `*.sh` scripts (lucenaWorkflows’
+# `lint.yml`).
 #
-# Continuous integration for `main` and release tags, through lucenaWorkflows'
-# reusable workflows (<https://github.com/bitweeder/lucenaWorkflows>, at `v2`):
-# the build-and-test matrix (`cmake-matrix.yml`), on every entry with both
-# feature-test suites and the compile-only false-positive probes, and the one
-# distributable package. lucenaBAL is header-only, so the package is the same
-# for every platform: the Ubuntu entry packs its install tree with `cpack` (a
-# `.tar.xz` and a `.zip`) and builds the `tests/install` consumer against the
-# unpacked archive. A `v*` tag also creates a draft release holding the
-# package; GitHub adds the source bundles itself. Tags normally come from
-# `release.yml`; `version.yml` bumps the version after each merge.
-#
-# A push to `main` that changes only documentation (`.github/docs-only.txt`)
-# skips the matrix, and so does a merge that `version.yml` will bump: the bump
-# commit's run tests the same tree a minute later. Tags never skip it. `CI
-# Result` is the one check to require. Run the workflow by hand
-# (`workflow_dispatch`) to force everything. Branches starting with `develop`
-# use `develop.yml` instead; other branches run no CI.
+# A push that changes only documentation (`.github/docs-only.txt`) skips the
+# matrix and lint, and so does a merge that `version.yml` will bump: the bump
+# commit’s run tests the same tree a minute later. `CI Result` is the one
+# check to require. Run the workflow by hand (`workflow_dispatch`) to force
+# everything.
 
 name: Build Matrix
 
@@ -38,8 +31,7 @@ on:
 permissions:
   contents: read
 
-# A merge into `main` is followed within a minute by `version.yml`'s bump
-# commit, so a newer push to `main` cancels the run still going for the older
+# A newer push to `main` cancels the run still going for an older
 # one. Tag runs are never cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -51,34 +43,39 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    with:
+      main-branch: main
 
-  # The Standard modes are `latest` plus any in the repository variables
-  # `LBAL_FALSE_POSITIVE_TEST_STANDARDS` and `LBAL_FALSE_NEGATIVE_TEST_STANDARDS`
-  # (e.g. `17;20;23;latest`).
+  lint:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    uses: bitweeder/lucenaWorkflows/.github/workflows/lint.yml@v2
+
   build:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     uses: bitweeder/lucenaWorkflows/.github/workflows/cmake-matrix.yml@v2
     with:
+      entries: "macos,linux,msvc,clang-cl"
       configure-args: |
         -DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
         -DLBAL_FALSE_POSITIVE_TEST_STANDARDS=${{ vars.LBAL_FALSE_POSITIVE_TEST_STANDARDS || 'latest' }}
         -DLBAL_BUILD_FALSE_NEGATIVE_TESTS=ON
         -DLBAL_FALSE_NEGATIVE_TEST_STANDARDS=${{ vars.LBAL_FALSE_NEGATIVE_TEST_STANDARDS || 'latest' }}
-      # Excluded from the default build so a failing probe can't stop the
-      # tests from being built and run.
-      extra-targets: lbalFalsePositiveProbes
+      extra-targets: |
+        lbalFalsePositiveProbes
       package: linux64-gcc-libstdcpp
       consumer-dir: tests/install
       consumer-executable: lbalInstallConsumer
-      consumer-args: -DLBAL_EXPECTED_API=X11
+      consumer-args: |
+        -DLBAL_EXPECTED_API=X11
 
   # The check for the branch ruleset to require. It always reports: failed or
   # cancelled jobs fail it, and skipped ones (docs-only changes) pass.
   result:
     name: CI Result
     if: always()
-    needs: [changes, build]
+    needs: [changes, lint, build]
     runs-on: ubuntu-latest
 
     steps:
@@ -86,10 +83,10 @@ jobs:
       with:
         needs: ${{ toJSON(needs) }}
 
-  # On a `v*` tag, create a draft release holding the package.
+  # On a `v*` tag, a draft release holding the packages.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build]
+    needs: [build, lint]
     uses: bitweeder/lucenaWorkflows/.github/workflows/draft-release.yml@v2
     permissions:
       contents: write

@@ -1,0 +1,49 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v1.3.0
+_src_path: gh:bitweeder/lucenaRepoT
+ci_consumer_args: -DLBAL_EXPECTED_API=X11
+ci_develop_configure_args: '-DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
+
+    -DLBAL_FALSE_POSITIVE_TEST_STANDARDS=17;20;23;latest
+
+    -DLBAL_BUILD_FALSE_NEGATIVE_TESTS=ON
+
+    -DLBAL_FALSE_NEGATIVE_TEST_STANDARDS=17;20;23;latest
+
+    '
+ci_extra_targets: lbalFalsePositiveProbes
+ci_main_configure_args: '-DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
+
+    -DLBAL_FALSE_POSITIVE_TEST_STANDARDS=${{ vars.LBAL_FALSE_POSITIVE_TEST_STANDARDS
+    || ''latest'' }}
+
+    -DLBAL_BUILD_FALSE_NEGATIVE_TESTS=ON
+
+    -DLBAL_FALSE_NEGATIVE_TEST_STANDARDS=${{ vars.LBAL_FALSE_NEGATIVE_TEST_STANDARDS
+    || ''latest'' }}
+
+    '
+copyright_holder: Lucena
+copyright_year: '2018'
+cxx_standard: 26
+description: C++ utility library providing build platform, compiler, and Standard
+    Library feature detection
+develop_branches: true
+docs: true
+hadolint: false
+kind: header-only
+license: ncsa
+macro_prefix: LBAL
+main_branch: main
+owner: bitweeder
+platform_macros: true
+platforms:
+- macos
+- linux
+- msvc
+- clang-cl
+prefix: lbal
+project_long_name: Lucena Build Abstraction Library
+project_name: lucenaBAL
+release_app_id: '6029695'
+workflows_ref: v2

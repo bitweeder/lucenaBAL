@@ -1,7 +1,7 @@
 #[[#############################################################################
 
     Lucena Build Abstraction Library
-    “lbalVersion.cmake”
+    “Version.cmake”
     Copyright © 2026 Lucena
     All Rights Reserved
 
@@ -29,4 +29,4 @@ set (PROJECT_VERSION_TWEAK 0)
 set (LBAL_ABI_VERSION 2)
 
 set (LUCENA_GENERATED_FILES
-	"tools/cmake/lbalGenerated.hpp.in" "include/lucenaBAL/details/lbalGenerated.hpp")
+	"cmake/lbalGenerated.hpp.in" "include/lucenaBAL/details/lbalGenerated.hpp")

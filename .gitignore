@@ -1,48 +1,21 @@
-# global stuff
+# Global
 .DS_Store
-.python-venv
 /build/
+CMakeUserPresets.json
 
-# CMake stuff; only intended to catch accidental spills
+# CMake; only intended to catch accidental spills
 /CMakeFiles/
 CMakeCache.txt
 
-# Visual Studio build data and per-user settings
-MSVS/*.asm
-MSVS/*.ncb
-MSVS/*.opensdf
-MSVS/*.sdf
-MSVS/*.suo
-MSVS/*.vcproj*.user
-MSVS/*.vcxproj*.user
-MSVS/Build/
-MSVS/ipch/
-.vs
-
-# CodeLite per-user settings
-CodeLite/**/tags
-CodeLite/**/workspace.*
-CodeLite/**/wsp.mk
-CodeLite/**/.clang
-CodeLite/**/.build*
-CodeLite/**/compilation.db
-
-# Netbeans build data and per-user settings
-nbproject/private/
-nbproject/**/*.bash
-nbproject/**/.dep.inc
-
-# VS Code per-user settings
+# Editors and IDEs
 .vscode/
-
-# Xcode build data and per-user settings
-Xcode/**/*.mode1v3
-Xcode/**/*.mode2
-Xcode/**/*.mode2v3
-Xcode/**/*.pbxuser
+.vs/
+.idea/
 xcuserdata/
 
+# Agent session notes
 CLAUDE.local.md
 HANDOFF.md
 
-/tmp
+# Local scratch space
+/tmp/

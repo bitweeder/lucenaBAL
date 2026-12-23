@@ -1,0 +1,47 @@
+---
+# Lucena Build Abstraction Library
+# “docs.yml”
+#
+# Rebuilds the Doxygen docs and publishes them to GitHub Pages whenever a push
+# to `main` changes what they’re built from. The repository’s
+# Pages source must be “GitHub Actions” (`tools/settings/apply.sh` sets it).
+# Run it by hand to rebuild anyway.
+
+name: Docs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "include/**"
+      - "docs/**"
+      - "examples/**"
+      - "README.md"
+      - "CMakeLists.txt"
+      - "cmake/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+# Only one deployment at a time; don’t cancel one that’s already running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  docs:
+    uses: bitweeder/lucenaWorkflows/.github/workflows/doxygen-pages.yml@v2
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    with:
+      configure-args: |
+        -DBUILD_TESTING=OFF
+        -DLBAL_BUILD_DOCS=ON
+      build-target: lucenaBALDocs
+      html-dir: build/docs/html
+
+...

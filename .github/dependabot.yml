@@ -1,6 +1,8 @@
+# Keeps the pinned actions current, including the lucenaWorkflows reusable
+# workflows and actions the callers use.
 version: 2
 updates:
 - package-ecosystem: "github-actions"
-  directory: "/" # Location of package manifests
+  directory: "/"
   schedule:
     interval: "weekly"

@@ -105,6 +105,7 @@ add_clamped(int a, int b) {
 //	nothing about which of its functions work. Use it for code that needs the
 //	header itself, and a feature token for code that calls into it.
 constexpr bool has_charconv_header = LBAL_HAS_HEADER_CHARCONV;
+
 //! [header-presence]
 
 int

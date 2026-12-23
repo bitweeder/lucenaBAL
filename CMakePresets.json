@@ -9,7 +9,7 @@
     {
       "name": "xcode",
       "displayName": "Xcode",
-      "description": "An Xcode project that behaves like the hand-made one in tools/proj/Xcode; see tools/cmake/LucenaTargetDefaults.cmake and lbalTargets.cmake. The deployment target matches macOS.xcconfig.",
+      "description": "A generated Xcode project with Lucena's shared settings (lucenaWorkflows' LucenaTargetDefaults). The deployment target matches the shared macOS.xcconfig; lower it to run on an older macOS.",
       "generator": "Xcode",
       "binaryDir": "${sourceDir}/build/xcode",
       "cacheVariables": {

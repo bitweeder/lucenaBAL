@@ -34,7 +34,7 @@ cmake_minimum_required (VERSION 3.30...4.3.2)
 
 
 # Versioning; propagates to headers. CI updates it (see the file).
-include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/lbalVersion.cmake")
+include ("${CMAKE_CURRENT_SOURCE_DIR}/cmake/Version.cmake")
 
 if (${PROJECT_VERSION_TWEAK})
 	set (LBAL_PROXY_VERSION ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}.${PROJECT_VERSION_TWEAK})
@@ -43,19 +43,12 @@ else()
 endif()
 
 
-# The optimization levels of Lucena’s shared Xcode configuration files replace
-# CMake’s per-configuration defaults, for every generator; see the file. Only
-# when lucenaBAL is the top-level project, and not if the user names an
-# override of their own.
-if (CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-	foreach (LBAL_lang IN ITEMS C CXX)
-		if (NOT DEFINED CMAKE_USER_MAKE_RULES_OVERRIDE
-				AND NOT DEFINED CMAKE_USER_MAKE_RULES_OVERRIDE_${LBAL_lang})
-			set (CMAKE_USER_MAKE_RULES_OVERRIDE_${LBAL_lang}
-				"${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaFlagOverrides.cmake")
-		endif ()
-	endforeach ()
-endif ()
+# The shared CMake modules (lucenaWorkflows); see the file. Fetched before
+# `project()` for `LucenaFlagDefaults`: the optimization levels of Lucena’s
+# shared Xcode configuration files replace CMake’s per-configuration defaults,
+# for every generator, when lucenaBAL is the top-level project.
+include ("${CMAKE_CURRENT_SOURCE_DIR}/cmake/LucenaBootstrap.cmake")
+include (LucenaFlagDefaults)
 
 
 project ("lucenaBAL"
@@ -66,14 +59,11 @@ project ("lucenaBAL"
 		"https://github.com/bitweeder/lucenaBAL"
 	LANGUAGES CXX)
 
-# The shared CMake modules (lucenaWorkflows); see the file.
-include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaBootstrap.cmake")
-
 # The settings of the hand-made Xcode project in `tools/proj/Xcode`, for every
-# target that builds code, on every platform and with every generator; see the
-# files.
-include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/LucenaTargetDefaults.cmake")
-include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/lbalTargets.cmake")
+# target that builds code, on every platform and with every generator: the
+# shared ones (lucenaWorkflows) and lucenaBAL’s own.
+include (LucenaTargetDefaults)
+include ("${CMAKE_CURRENT_SOURCE_DIR}/cmake/lbalTargets.cmake")
 
 # Rejects in-source builds, and sets the project-wide defaults: C++26 (left
 # unset for MSVC-style front ends, MSVC and clang-cl, since the `lucenaBAL`
@@ -85,7 +75,7 @@ include ("${CMAKE_CURRENT_SOURCE_DIR}/tools/cmake/lbalTargets.cmake")
 include (LucenaProject)
 lucena_project_defaults (CXX_STANDARD 26 MSVC_LATEST)
 
-# Regenerates `lbalGenerated.hpp` from `lbalVersion.cmake`, if it changed.
+# Regenerates `lbalGenerated.hpp` from `cmake/Version.cmake`, if it changed.
 include (LucenaVersion)
 lucena_generate_files ("${PROJECT_SOURCE_DIR}")
 
@@ -243,15 +233,8 @@ target_compile_definitions (
 # `tests/fragments/` and `tests/probes/`. Files used for diff comparisons are
 # never formatted, so they must be maintained separately.
 #
-# FIXME (bitweeder) Download `.clang-format` from `CLANG_FORMAT_URL` once the
-# Styleguide publishes.
-set(
-	CLANG_FORMAT_URL
-		"https://github.com/bitweeder/Styleguides/blob/develop/.clang-format"
-	CACHE STRING
-	"Upstream URL for the .clang-format config; set to empty to skip download"
-)
-
+# `.clang-format` comes from the lucenaRepoT template, so `copier update` keeps
+# it current.
 include (LucenaFormat)
 
 lucena_add_format_targets (
