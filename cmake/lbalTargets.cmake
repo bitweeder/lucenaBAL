@@ -24,12 +24,6 @@
 		test’s own packaging identity (`Private/lbalTest.xcconfig`). Under
 		Xcode, also the two project-level settings below.
 
-	lbal_add_ide_sources ()
-		With the Xcode generator, a target that builds nothing, `lbalSources`,
-		listing the repository’s sources, headers, fragments, probes, examples,
-		CMake files and docs in the project navigator. The hand-made project
-		lists only some of them.
-
 #]]
 
 include_guard (GLOBAL)
@@ -68,47 +62,4 @@ function (lbal_test_settings LBAL_target)
 			"${PROJECT_SOURCE_DIR}/tests/lbalTestConfig.hpp"
 			<lucenaBAL/lucenaBAL.hpp>
 	)
-endfunction ()
-
-function (lbal_add_ide_sources)
-	if (NOT CMAKE_GENERATOR STREQUAL "Xcode")
-		return ()
-	endif ()
-
-	file (
-		GLOB_RECURSE LBAL_ide_sources
-		CONFIGURE_DEPENDS
-		LIST_DIRECTORIES FALSE
-			${PROJECT_SOURCE_DIR}/include/*.hpp
-			${PROJECT_SOURCE_DIR}/include/*.inc
-			${PROJECT_SOURCE_DIR}/tests/*.cpp
-			${PROJECT_SOURCE_DIR}/tests/*.hpp
-			${PROJECT_SOURCE_DIR}/tests/*.inc
-			${PROJECT_SOURCE_DIR}/tests/*.cmake
-			${PROJECT_SOURCE_DIR}/tests/*CMakeLists.txt
-			${PROJECT_SOURCE_DIR}/examples/*.cpp
-			${PROJECT_SOURCE_DIR}/examples/*.hpp
-			${PROJECT_SOURCE_DIR}/examples/CMakeLists.txt
-			${PROJECT_SOURCE_DIR}/cmake/*
-			${PROJECT_SOURCE_DIR}/docs/CMakeLists.txt
-			${PROJECT_SOURCE_DIR}/docs/Doxyfile.in
-	)
-
-	file (
-		GLOB LBAL_ide_root
-		CONFIGURE_DEPENDS
-			${PROJECT_SOURCE_DIR}/*.md
-			${PROJECT_SOURCE_DIR}/CMakeLists.txt
-			${PROJECT_SOURCE_DIR}/CMakePresets.json
-			${PROJECT_SOURCE_DIR}/.clang-format
-	)
-
-	list (APPEND LBAL_ide_sources ${LBAL_ide_root})
-	list (FILTER LBAL_ide_sources EXCLUDE REGEX "/\\.DS_Store$")
-
-	#	A custom target compiles nothing; the targets that build these sources
-	#	still do.
-	add_custom_target (lbalSources SOURCES ${LBAL_ide_sources})
-	set_property (TARGET lbalSources PROPERTY FOLDER "IDE")
-	source_group (TREE "${PROJECT_SOURCE_DIR}" FILES ${LBAL_ide_sources})
 endfunction ()

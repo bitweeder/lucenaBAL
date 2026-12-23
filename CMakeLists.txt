@@ -290,7 +290,8 @@ lucena_install_package (
 #]]
 
 # The repository’s files, listed in the Xcode project’s navigator.
-lbal_add_ide_sources ()
+include (LucenaIdeSources)
+lucena_add_ide_sources (lbalSources)
 
 if (${BUILD_TESTING})
   add_subdirectory (tests)

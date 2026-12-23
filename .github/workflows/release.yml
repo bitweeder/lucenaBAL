@@ -4,10 +4,13 @@
 #
 # Cuts a release, run by hand from the Actions tab: with a version, sets
 # `main` to it and commits; without one, releases the current
-# version. Either way it tags the commit `v<version>`, which starts
-# `main.yml`’s release build. Try `dry_run` first. Cut releases here, not by
-# tagging by hand: the tag ruleset lets only the release App create `v*`
-# tags, and `main.yml` fails a tag that doesn’t match the source’s version.
+# version. A new version’s commit is tagged `v<version>` by `main.yml`, once its
+# tests pass; the current version’s is tagged at once. The tag starts the run
+# that drafts the release. Merging a pull request with a version label does the
+# same without this (see `version.yml`). Try `dry_run` first. Cut releases one
+# of these ways, not by tagging by hand: the tag ruleset lets only the release
+# App and admins create `v*` tags, and `main.yml` fails a tag that isn’t on
+# `main` or doesn’t match the source’s version.
 
 name: Release
 
@@ -39,6 +42,7 @@ jobs:
       version: ${{ inputs.version }}
       dry-run: ${{ inputs.dry_run }}
       main-branch: main
+      tag-after-ci: true
     secrets:
       app-client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

@@ -59,6 +59,7 @@ jobs:
         -DLBAL_FALSE_NEGATIVE_TEST_STANDARDS=17;20;23;latest
       extra-targets: |
         lbalFalsePositiveProbes
+      check-format: true
 
   result:
     name: CI Result

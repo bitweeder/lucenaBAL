@@ -16,8 +16,7 @@
 ##############################################################################]]
 
 # Options shared by every example: the include path, and the same warnings
-# as `lbalTest`, keyed on the front end (clang-cl reports the `Clang` ID but
-# takes MSVC-style options).
+# as `lbalTest`.
 function (lbal_configure_example LBAL_target)
 	target_include_directories (
 		${LBAL_target}
@@ -27,19 +26,8 @@ function (lbal_configure_example LBAL_target)
 
 	target_link_libraries (${LBAL_target} PRIVATE lucenaBAL)
 
-	target_compile_options (
-		${LBAL_target}
-		PRIVATE
-			$<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/Zc:__cplusplus>
-			$<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/W4>
-			# Sources are UTF-8; without this, MSVC reads them in the system code
-			# page.
-			$<$<CXX_COMPILER_FRONTEND_VARIANT:MSVC>:/utf-8>
-			$<$<AND:$<CXX_COMPILER_ID:GNU,Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>:-Wall>
-			$<$<AND:$<CXX_COMPILER_ID:GNU,Clang>,$<CXX_COMPILER_FRONTEND_VARIANT:GNU>>:-pedantic>
-	)
-
 	# See lucenaWorkflows’ `LucenaTargetDefaults`.
+	target_compile_options (${LBAL_target} PRIVATE ${LUCENA_BASE_OPTIONS})
 	lucena_target_defaults (${LBAL_target})
 
 	set_target_properties (

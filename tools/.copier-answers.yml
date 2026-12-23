@@ -1,6 +1,8 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v1.3.1
+_commit: v1.4.0
 _src_path: gh:bitweeder/lucenaRepoT
+check_pins: false
+ci_check_format: true
 ci_consumer_args: -DLBAL_EXPECTED_API=X11
 ci_develop_configure_args: '-DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
 
@@ -26,6 +28,7 @@ ci_main_configure_args: '-DLBAL_BUILD_FALSE_POSITIVE_TESTS=ON
 copyright_holder: Lucena
 copyright_year: '2018'
 cxx_standard: 26
+default_bump: patch
 description: C++ utility library providing build platform, compiler, and Standard
     Library feature detection
 develop_branches: true
