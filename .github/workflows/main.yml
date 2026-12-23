@@ -6,11 +6,15 @@
 # Runs the build-and-test matrix (lucenaWorkflows’ `cmake-matrix.yml`)
 # and makes the one distributable package, which is the same for every
 # platform,
-# checking it with the `tests/install` consumer where there is one. A `v*`
-# tag also creates a draft release holding the packages, which the
-# maintainer reviews and publishes.
+# checking it with the `tests/install` consumer where there is one.
 # It also lints the workflows and the `*.sh` scripts (lucenaWorkflows’
 # `lint.yml`).
+#
+# Releases: when the commit is one to release (a merged pull request’s version
+# label, or `release.yml`, asked for it), a passing run on `main` tags it
+# `v<version>`. The tag’s run then creates a draft release, which the
+# maintainer reviews and publishes, from that run’s packages. It tests
+# the commit only if no run on `main` has.
 #
 # A push that changes only documentation (`.github/docs-only.txt`) skips the
 # matrix and lint, and so does a merge that `version.yml` will bump: the bump
@@ -32,9 +36,12 @@ permissions:
   contents: read
 
 # A newer push to `main` cancels the run still going for an older
-# one. Tag runs are never cancelled.
+# one, unless that one will tag a release, so it gets its own group. Tag runs
+# are never cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: >-
+    ${{ github.workflow }}-${{ github.ref }}${{
+    contains(github.event.head_commit.message, 'Release-Version: ') && format('-{0}', github.sha) || '' }}
   cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 
 jobs:
@@ -43,8 +50,12 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      actions: read
     with:
       main-branch: main
+      default-bump: patch
+      reuse-main-run: true
+      version-file: cmake/Version.cmake
 
   lint:
     needs: changes
@@ -64,6 +75,7 @@ jobs:
         -DLBAL_FALSE_NEGATIVE_TEST_STANDARDS=${{ vars.LBAL_FALSE_NEGATIVE_TEST_STANDARDS || 'latest' }}
       extra-targets: |
         lbalFalsePositiveProbes
+      check-format: true
       package: linux64-gcc-libstdcpp
       consumer-dir: tests/install
       consumer-executable: lbalInstallConsumer
@@ -83,12 +95,33 @@ jobs:
       with:
         needs: ${{ toJSON(needs) }}
 
+  # Tags a release commit once its tests have passed. `!cancelled()` here and
+  # below: jobs skipped before `result` would otherwise skip these too.
+  tag:
+    needs: result
+    if: >-
+      !cancelled() && needs.result.result == 'success'
+      && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && contains(github.event.head_commit.message, 'Release-Version: ')
+    uses: bitweeder/lucenaWorkflows/.github/workflows/tag-merge.yml@v2
+    permissions:
+      contents: read
+      pull-requests: read
+    secrets:
+      app-client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
   # On a `v*` tag, a draft release holding the packages.
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, lint]
+    needs: [changes, result]
+    if: >-
+      !cancelled() && needs.result.result == 'success'
+      && startsWith(github.ref, 'refs/tags/v')
     uses: bitweeder/lucenaWorkflows/.github/workflows/draft-release.yml@v2
     permissions:
       contents: write
+      actions: read
+    with:
+      run-id: ${{ needs.changes.outputs.tested-run }}
 
 ...
