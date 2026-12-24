@@ -12,7 +12,7 @@ The layers behind `lucenaBAL.hpp`, in order. The first definition of a token win
 
    Clang accepts many later-Standard features as extensions and predefines their SD-6 macros and `__has_cpp_attribute` values in every mode. The Clang and AppleClang PostInitialization headers therefore `#undef` those tokens and define them as `0` when both of these hold:
    - Extensions are errors. Under `-pedantic-errors`, `__has_extension` matches `__has_feature`, so this is detected with `!__has_extension(c_static_assert)`. Narrower flags such as `-Werror=c++26-extensions` can’t be seen by the preprocessor.
-   - The mode is older than the token’s Standard. This is written as `LBAL_cpp_version <= LBAL_CPP<previous>_VERSION`, never `< LBAL_CPP<own>_VERSION`, because preview modes report a lower `__cplusplus`: Clang 23’s `-std=c++26` gives `202400L`, below `LBAL_CPP26_VERSION` (`202603L`).
+   - The mode is older than the token’s Standard. This is written as `LBAL_cpp_version <= LBAL_CPP<previous>_VERSION`, never `< LBAL_CPP<own>_VERSION`, because preview modes report a lower `__cplusplus`: Clang 23’s `-std=c++26` gives `202400L`, below `LBAL_CPP26_VERSION` (`202611L`).
 3. **`details/lbalLibrarySetup.hpp`** (large): applies the same pattern to Standard Library tokens (`LBAL_LIBCPPxx_*`), using `lbalDetectStandardLibrary.hpp` and `libraries/lbalStandardLibrary<Impl>{,Post}Initialization.hpp`. Most of its content lives in per-Standard fragments in `details/fragments/`, included in this order:
    - `lbalLibrarySetup-definitions-libcppNN.inc`: maps SD-6 library macros to `LBAL_LIBCPPxx_*`. Included before the PostInitialization overrides.
    - `lbalLibrarySetup-headers-cppNN.inc`: sets `LBAL_HAS_HEADER_*` with `__has_include`.

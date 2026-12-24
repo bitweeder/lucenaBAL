@@ -256,7 +256,7 @@
   a value of `0` if the proposal described here is not supported.
   - `202606L` [P3125R6](https://wg21.link/P3125R6) `constexpr` pointer tagging
 
-  @sa `<memory>`
+  @sa `freestanding` `<memory>`
 */
 #ifndef LBAL_LIBCPP2D_POINTER_TAG_PAIR
   #define LBAL_LIBCPP2D_POINTER_TAG_PAIR 0
@@ -271,7 +271,7 @@
   value of `0` if the proposal described here is not supported.
   - `202611L` [P3216R6](https://wg21.link/P3216R6) `views::slice`
 
-  @sa `<ranges>`
+  @sa `freestanding` `<ranges>`
 */
 #ifndef LBAL_LIBCPP2D_RANGES_SLICE
   #define LBAL_LIBCPP2D_RANGES_SLICE 0
