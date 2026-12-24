@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v1.5.0
+_commit: v1.7.0
 _src_path: gh:bitweeder/lucenaRepoT
 check_pins: false
 ci_check_format: true
@@ -30,6 +30,7 @@ copyright_holder: Lucena
 copyright_year: '2018'
 cxx_standard: 26
 default_bump: patch
+dependabot_cargo: false
 description: C++ utility library providing build platform, compiler, and Standard
     Library feature detection
 develop_branches: true
