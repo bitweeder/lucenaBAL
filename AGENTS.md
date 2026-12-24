@@ -25,6 +25,7 @@ Read the one that fits before working on:
 | toolchains here, expected results, simulating other platforms | `.claude/docs/toolchains.md` |
 | workflows, releases, repository settings | `.claude/rules/ci.md` |
 | Doxygen | `.claude/rules/docs.md` |
+| importing regenerated files from a directory | `.claude/skills/import-fragments/SKILL.md` |
 | files the maintainer just regenerated | `.claude/skills/import-generated/SKILL.md` |
 
 ## Generated files
@@ -33,7 +34,7 @@ The maintainer generates some files with an external tool that isn’t in this r
 - every `include/lucenaBAL/details/fragments/*.inc`
 - `tests/fragments/lbalFeatureTest-*.inc`
 
-Don’t hand-edit these as a lasting fix. Describe the change needed so it can be made in the generator; if a hand edit is unavoidable, say that it must also go upstream, or the next regeneration will undo it. Regenerated files may not be clang-format clean. Everything else is hand-written, including `tests/fragments/lbalFalsePositiveTest-*.inc` and `tests/probes/`.
+Don’t hand-edit these as a lasting fix. Describe the change needed so it can be made in the generator; if a hand edit is unavoidable, say that it must also go upstream, or the next regeneration will undo it. The generator doesn’t format its output, so import it with the `import-fragments` skill, whose script does. Everything else is hand-written, including `tests/fragments/lbalFalsePositiveTest-*.inc` and `tests/probes/`.
 
 ## Commands
 
@@ -73,6 +74,6 @@ Token values are the SD-6 date value (e.g. `201707L`) when the feature is availa
 - Sources are UTF-8, and the license headers and comments use non-ASCII punctuation. MSVC reads files without a BOM in the system code page unless it’s given `/utf-8`, so every MSVC test target passes `/utf-8` (see `tests/CMakeLists.txt`). Put non-ASCII characters in string or character literals only where the encoding itself is under test; elsewhere use `\u` escapes.
 - Style comes from `.clang-format`. Long `#if` conditions are wrapped with aligned trailing `\`.
 - `.clang-format` inserts digit separators in integer literals, including in `#if` lines, where they break C++11 mode. Wrap such lines in `// clang-format off` / `// clang-format on`.
-- `format-dry` fails when any lintable file needs formatting, generated fragments included, and CI runs it. Regenerated files may not be clang-format clean, so run `format` (or ask the maintainer to) after an import.
+- `format-dry` fails when any lintable file needs formatting, generated fragments included, and CI runs it. The `import-fragments` skill formats what it imports; after copying generated files by hand, run `format` (or ask the maintainer to).
 - Only WG21 proposals with SD-6 tokens are generally tracked. Proprietary tokens are added only where an official one is missing, and are deprecated once SD-6 assigns one.
 - License: University of Illinois/NCSA. Keep the existing file header blocks.

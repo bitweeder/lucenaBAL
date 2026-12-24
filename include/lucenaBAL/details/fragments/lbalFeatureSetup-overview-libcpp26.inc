@@ -1551,9 +1551,6 @@
   - `202604L` [P3961R1](https://wg21.link/P3961R1) Less double indirection in
   `function_ref`
 
-  @remark The C++26 FDIS erroneously gives `__cpp_lib_function_ref` a value of
-  `202604L` for this, but it’s a C++26 feature.
-
   @sa `freestanding` `<functional>`
 */
 #ifndef LBAL_LIBCPP26_FUNCTION_REF_LESS_DOUBLE_INDIRECTION
@@ -2704,8 +2701,8 @@
   `__cpp_lib_simd` has multiple values associated with it from a number of
   different proposals, so this token will have the value of the latest supported
   proposal, or `0` if the proposal described here is not supported.
-  - `202502L` [P3441R2](https://wg21.link/P3441R2) Rename simd_split to
-  simd_chunk
+  - `202502L` [P3441R2](https://wg21.link/P3441R2) Rename `simd_split` to
+  `simd_chunk`
 
   @sa `<simd>`
 */
@@ -2798,8 +2795,8 @@
   `__cpp_lib_simd` has multiple values associated with it from a number of
   different proposals, so this token will have the value of the latest supported
   proposal, or `0` if the proposal described here is not supported.
-  - `202502L` [P3287R3](https://wg21.link/P3287R3) Exploration of namespaces
-  for std::simd
+  - `202502L` [P3287R3](https://wg21.link/P3287R3) **PDF** Exploration of
+  namespaces for std::simd
 
   @sa `<simd>`
 */
@@ -2990,7 +2987,7 @@
   - `202611L` [P3861R1](https://wg21.link/P3861R1) **PDF** Pragmatic approach to
   standard structural types
 
-  @sa `<optional>` `<span>` `<string_view>` `<tuple>` `<variant>`
+  @sa `freestanding` `<optional>` `<span>` `<string_view>` `<tuple>` `<variant>`
 */
 #ifndef LBAL_LIBCPP26_STRUCTURAL_TYPES
   #define LBAL_LIBCPP26_STRUCTURAL_TYPES 0
