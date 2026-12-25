@@ -42,11 +42,16 @@
       && !defined(LBAL_TARGET_OS_MACOS)                                        \
       && !defined(LBAL_TARGET_OS_WINAPI)                                       \
       && !defined(LBAL_TARGET_OS_IOS)                                          \
-      && !defined(LBAL_TARGET_OS_IOS_SIM)
+      && !defined(LBAL_TARGET_OS_IOS_SIM)                                      \
+      && !defined(LBAL_TARGET_OS_EMPTY)
 
     #error                                                                     \
         "A LBAL_TARGET_OS_xxx token must be defined externally at build time."
   #endif  //	LBAL_TARGET_OS check
+
+  #if defined(LBAL_TARGET_OS_BSD)
+    #error "Don’t define LBAL_TARGET_OS_BSD externally."
+  #endif  //	LBAL_TARGET_OS_BSD check
 
   #if defined(LBAL_FEATURE_UTF16_FILE_SYSTEM)
     #error "Don’t define LBAL_FEATURE_UTF16_FILE_SYSTEM externally."

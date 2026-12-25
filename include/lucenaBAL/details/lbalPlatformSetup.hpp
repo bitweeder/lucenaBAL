@@ -29,6 +29,8 @@
   #include <lucenaBAL/details/platforms/lbalPlatformPOSIX.hpp>
 #elif LBAL_TARGET_OS_WINAPI
   #include <lucenaBAL/details/platforms/lbalPlatformWinAPI.hpp>
+#elif LBAL_TARGET_OS_EMPTY
+  #include <lucenaBAL/details/platforms/lbalPlatformEmpty.hpp>
 #else
   #error                                                                       \
       "Unknown platform; update lbalPlatformSetup.hpp or specify a recognized platform token"

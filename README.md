@@ -93,8 +93,11 @@ If you link against the CMake target (`lucenaBAL::lucenaBAL`), the target platfo
 | iOS, tvOS, watchOS, visionOS | `LBAL_TARGET_OS_IOS` (and also `LBAL_TARGET_OS_IOS_SIM` for a Simulator) |
 | Windows | `LBAL_TARGET_OS_WINAPI` |
 | Linux, FreeBSD, NetBSD, OpenBSD | `LBAL_TARGET_OS_X11`* |
+| None (a placeholder that builds on any host) | `LBAL_TARGET_OS_EMPTY`** |
 
 * Note that `LBAL_TARGET_OS_X11` doesn’t imply an X Windows requirement; it’s named that way for historical reasons.
+
+** The CMake target sets this instead of the host’s platform if you configure with `-DLUCENA_TARGET_PLATFORM=EMPTY`.
 
 ## Prerequisites
 

@@ -26,7 +26,8 @@ static_assert(
     (LBAL_TARGET_OS_MACOS
         + LBAL_TARGET_OS_IOS
         + LBAL_TARGET_OS_WINAPI
-        + LBAL_TARGET_OS_X11)
+        + LBAL_TARGET_OS_X11
+        + LBAL_TARGET_OS_EMPTY)
         == 1,
     "exactly one target platform must be set"
 );
