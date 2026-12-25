@@ -510,18 +510,17 @@
 
   @brief Specify which Operating System code is being generated for.
 
-  @details At most one of the these is 1, the rest are 0 (except for
-  LBAL_TARGET_OS_IOS, which is set whenever LBAL_TARGET_OS_IOS_SIM is set,
-  but can also be set alone).
+  @details At most one of the these is 1, the rest are 0, with two exceptions:
+  LBAL_TARGET_OS_IOS is set whenever LBAL_TARGET_OS_IOS_SIM is set, but can
+  also be set alone, and LBAL_TARGET_OS_X11 is set whenever LBAL_TARGET_OS_BSD
+  is set, but can also be set alone.
 
   @remarks (SEEME - bitweeder) tvOS, watchOS and visionOS currently report
   as LBAL_TARGET_OS_IOS (or LBAL_TARGET_OS_IOS_SIM under a Simulator), since
   they share its APIs closely enough for our purposes; iPadOS can’t be told
   apart from iOS at compile time. Candidates for additions include
   console-specific operating systems, Android, and separate tokens for the
-  other iOS-family OS’s. BSD could
-  conceivably have its own flag, but we currently roll it in under
-  LBAL_TARGET_OS_X11.
+  other iOS-family OS’s.
 
   @remarks (SEEME - bitweeder) These focus primarily on UI characteristics, as
   opposed to system internals, which is why we have LBAL_TARGET_OS_X11 and not
@@ -562,6 +561,25 @@
 */
 #ifndef LBAL_TARGET_OS_X11
   #define LBAL_TARGET_OS_X11 0
+#endif
+
+/**
+  @def LBAL_TARGET_OS_BSD
+  A BSD variant, such as FreeBSD; LBAL_TARGET_OS_X11 is also set. Unlike the
+  other tokens, this is detected, and must not be defined by the build system.
+*/
+#ifndef LBAL_TARGET_OS_BSD
+  #define LBAL_TARGET_OS_BSD 0
+#endif
+
+/**
+  @def LBAL_TARGET_OS_EMPTY
+  No platform at all: a placeholder that can be built on any host, used to
+  check platform-independent code and as a starting point for new platforms. No
+  LBAL_TARGET_API token is set.
+*/
+#ifndef LBAL_TARGET_OS_EMPTY
+  #define LBAL_TARGET_OS_EMPTY 0
 #endif
 
 /**
