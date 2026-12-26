@@ -8,7 +8,7 @@ paths:
 
 # Build, packaging and compiler settings
 
-Configure options: `LBAL_BUILD_DOCS`, `LBAL_BUILD_FALSE_POSITIVE_TESTS` and `LBAL_BUILD_FALSE_NEGATIVE_TESTS` (both off by default; `LBAL_BUILD_ALL_FEATURE_TESTS` turns on both), `LBAL_FALSE_POSITIVE_TEST_STANDARDS` and `LBAL_FALSE_NEGATIVE_TEST_STANDARDS` (default `latest`), `LBAL_FALSE_NEGATIVE_BATCH` (default `ON`), `LBAL_CONFIG_DISABLE_PEDANTIC_WARNINGS`, `LBAL_CONFIG_TREAT_UNCERTAINTY_AS_FAILURE` (see `.claude/rules/tests.md`).
+Configure options: `LBAL_BUILD_DOCS`, `LBAL_BUILD_FALSE_POSITIVE_TESTS` and `LBAL_BUILD_FALSE_NEGATIVE_TESTS` (both off by default; `LBAL_BUILD_ALL_FEATURE_TESTS` turns on both), `LBAL_FALSE_POSITIVE_TEST_STANDARDS` and `LBAL_FALSE_NEGATIVE_TEST_STANDARDS` (default `latest`), `LBAL_FALSE_NEGATIVE_BATCH` (default `ON`), `LBAL_CONFIG_DISABLE_PEDANTIC_WARNINGS` (see `.claude/rules/tests.md`).
 
 `cmake/LucenaBootstrap.cmake` fetches the shared modules before `project()`, because `LucenaFlagDefaults` only works there.
 
