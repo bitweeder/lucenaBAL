@@ -7,8 +7,10 @@
 	Fetches lucenaWorkflows’ CMake modules and puts them on
 	`CMAKE_MODULE_PATH`. Maintained by the lucenaRepoT template; change the
 	version with `tools/copier-update.sh --data workflows_ref=<tag>`, or for
-	one build with `-DLUCENA_WORKFLOWS_REF=<tag>`. To build offline or against
-	a local checkout, configure with
+	one build with `-DLUCENA_WORKFLOWS_REF=<tag>`. To fetch them from
+	somewhere other than GitHub, such as a mirror, configure with
+	`-DLUCENA_WORKFLOWS_REPOSITORY=<url>`. To build offline or against a local
+	checkout, configure with
 	`-DFETCHCONTENT_SOURCE_DIR_LUCENAWORKFLOWS=<path>`.
 
 #]]
@@ -20,6 +22,11 @@ include (FetchContent)
 set (
 	LUCENA_WORKFLOWS_REF "v2"
 	CACHE STRING "The lucenaWorkflows version whose CMake modules to use"
+)
+
+set (
+	LUCENA_WORKFLOWS_REPOSITORY "https://github.com/bitweeder/lucenaWorkflows.git"
+	CACHE STRING "The Git repository to fetch lucenaWorkflows from"
 )
 
 #	A tag such as `v2` moves to each new release, but CMake never looks at a tag
@@ -82,7 +89,7 @@ unset (_lucena_source_dir)
 
 FetchContent_Declare (
 	lucenaWorkflows
-	GIT_REPOSITORY https://github.com/bitweeder/lucenaWorkflows.git
+	GIT_REPOSITORY "${LUCENA_WORKFLOWS_REPOSITORY}"
 	GIT_TAG ${LUCENA_WORKFLOWS_REF}
 	GIT_SHALLOW TRUE
 )

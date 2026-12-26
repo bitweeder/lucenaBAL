@@ -14,6 +14,9 @@
 #   there are legitimate semantic reasons to require extra enclosing parens in
 #   certain contexts, even though these are usually just noise.
 #
+# - `StatementMacros` lists the project’s namespace macros, if it has any, as
+#   they’d otherwise be joined to the declaration that follows them.
+#
 # Global settings
 AlignAfterOpenBracket: false
 AccessModifierOffset: -2
@@ -355,6 +358,14 @@ Standard: Latest
 StatementAttributeLikeMacros:
   - Q_EMIT
 StatementMacros:
+  - LBAL_begin_namespace
+  - LBAL_begin_v_namespace
+  - LBAL_end_namespace
+  - LBAL_end_v_namespace
+  - LBAL_enter_namespace
+  - LBAL_enter_v_namespace
+  - LBAL_exit_namespace
+  - LBAL_exit_v_namespace
   - Q_UNUSED
   - QT_REQUIRE_VERSION
 TableGenBreakInsideDAGArg: DontBreak

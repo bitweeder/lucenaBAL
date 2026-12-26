@@ -393,7 +393,9 @@
   @details This introduces a new versioned namespace scope. It should only be
   invoked from the global namespace scope.
 */
-#define LBAL_begin_v_namespace LBAL_begin_namespace LBAL_enter_v_namespace
+#define LBAL_begin_v_namespace                                                 \
+  LBAL_begin_namespace                                                         \
+  LBAL_enter_v_namespace
 
 /**
   @def LBAL_end_v_namespace
@@ -408,7 +410,9 @@
   be immediately obvious if this has been used incorrectly. Generally, this
   should be a non-issue since this token should not appear in client code.
 */
-#define LBAL_end_v_namespace LBAL_exit_v_namespace LBAL_end_namespace
+#define LBAL_end_v_namespace                                                   \
+  LBAL_exit_v_namespace                                                        \
+  LBAL_end_namespace
 
 /**
   @def LBAL_
@@ -433,7 +437,8 @@
 #define LBAL_v_ ::lucena::bal::LBAL_abi_namespace
 
 //	Bring our namespace into existence.
-LBAL_begin_v_namespace LBAL_end_v_namespace
+LBAL_begin_v_namespace
+LBAL_end_v_namespace
 
 ///@cond LBAL_EXPERIMENTAL
 
@@ -494,27 +499,27 @@ LBAL_begin_v_namespace LBAL_end_v_namespace
   #define LBAL_std std
 #endif
 
-    ///@endcond
+///@endcond
 
-    ///	@}	Namespaces
+///	@}	Namespaces
 
-    ///@cond LBAL_INTERNAL
+///@cond LBAL_INTERNAL
 
-    /**
-      The value of LBAL_CONFIG_debug is 1 for debug builds and 0 for other
-      builds. It is set by the build system and passed in to the compiler. The
-      value used by client code does not have to match the library build’s (or
-      even exist). Debug builds include many static_asserts and other compile-
-      time tests, add extra data to log entries, log more than release builds,
-      perform runtime asserts, emit debugger symbol tables, disable most
-      optimizations, and generally do things that should never ever happen in
-      shipping code.
+/**
+  The value of LBAL_CONFIG_debug is 1 for debug builds and 0 for other
+  builds. It is set by the build system and passed in to the compiler. The
+  value used by client code does not have to match the library build’s (or
+  even exist). Debug builds include many static_asserts and other compile-
+  time tests, add extra data to log entries, log more than release builds,
+  perform runtime asserts, emit debugger symbol tables, disable most
+  optimizations, and generally do things that should never ever happen in
+  shipping code.
 
-      SEEME - bitweeder
-      This is unused as of lucenaBAL 2.
-    */
-    // #define LBAL_CONFIG_debug 1
+  SEEME - bitweeder
+  This is unused as of lucenaBAL 2.
+*/
+// #define LBAL_CONFIG_debug 1
 
-    ///@endcond
+///@endcond
 
-    ///	@}	lbal_config
+///	@}	lbal_config

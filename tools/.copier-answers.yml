@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v1.7.0
+_commit: v1.8.1
 _src_path: gh:bitweeder/lucenaRepoT
 check_pins: false
 ci_check_format: true

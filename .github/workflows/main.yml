@@ -10,15 +10,15 @@
 # It also lints the workflows and the `*.sh` scripts (lucenaWorkflows’
 # `lint.yml`).
 #
-# Releases: when the commit is one to release (a merged pull request’s version
-# label, or `release.yml`, asked for it), a passing run on `main` tags it
+# Releases: when the commit has a new version (from `version.yml`, after a merge,
+# or from `release.yml`), a passing run on `main` tags it
 # `v<version>`. The tag’s run then creates a draft release, which the
 # maintainer reviews and publishes, from that run’s packages. It tests
 # the commit only if no run on `main` has.
 #
-# A merge that isn’t released, or the version bump after it, is skipped when
-# its files already passed on the pull request’s branch (`develop.yml`), so
-# that has to test at least what this does.
+# A merge that leaves the version alone is skipped when its files already
+# passed on the pull request’s branch (`develop.yml`), so that has to test at
+# least what this does.
 #
 # A push that changes only documentation (`.github/docs-only.txt`) skips the
 # matrix and lint, and so does a merge that `version.yml` will bump: the bump
