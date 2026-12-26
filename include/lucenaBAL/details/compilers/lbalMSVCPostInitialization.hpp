@@ -516,7 +516,7 @@
   //	MSVC advertises `__cpp_range_based_for >= 202211L`, but doesn’t extend
   //	the lifetime of temporaries in the range-initializer (P2718R0); the
   //	false-positive tests catch this. Raise the version bound once a release
-  //	actually implements it; as of November 2026, neither Microsoft’s
+  //	actually implements it; as of December 2026, neither Microsoft’s
   //	conformance page nor the STL changelog mentions P2718R0.
   #if (_MSC_VER < 1960)
     #if LBAL_CPP23_RANGE_BASED_FOR_TEMPORARIES

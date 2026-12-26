@@ -233,10 +233,19 @@
     #define LBAL_VIS_CLASS_EXPORT __declspec(dllexport)
     #define LBAL_VIS_CLASS_IMPORT __declspec(dllimport)
 
-    #define LBAL_VIS_EXTERN_CLASS_TEMPLATE_EXPORT
-    #define LBAL_VIS_EXTERN_CLASS_TEMPLATE_IMPORT __declspec(dllimport)
+    //	SEEME (claude) For MinGW, unlike the MSVC ABI, clang follows GCC and
+    //	ignores `dllexport` on an explicit instantiation that follows an
+    //	`extern template` declaration, with a warning, so the declaration has
+    //	to carry the export. libc++ does the same.
+    #if defined(_MSC_VER)
+      #define LBAL_VIS_EXTERN_CLASS_TEMPLATE_EXPORT
+      #define LBAL_VIS_CLASS_TEMPLATE_INSTANTIATION_EXPORT __declspec(dllexport)
+    #else
+      #define LBAL_VIS_EXTERN_CLASS_TEMPLATE_EXPORT __declspec(dllexport)
+      #define LBAL_VIS_CLASS_TEMPLATE_INSTANTIATION_EXPORT
+    #endif
 
-    #define LBAL_VIS_CLASS_TEMPLATE_INSTANTIATION_EXPORT __declspec(dllexport)
+    #define LBAL_VIS_EXTERN_CLASS_TEMPLATE_IMPORT __declspec(dllimport)
     #define LBAL_VIS_CLASS_TEMPLATE_INSTANTIATION_IMPORT
 
     #define LBAL_VIS_MEMBER_CLASS_TEMPLATE

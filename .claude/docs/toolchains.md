@@ -50,6 +50,7 @@ These fixups have only been checked by preprocessing or simulation, as above. Tr
   | `CPP23_CONSTEXPR_RELAX_RESTRICTIONS` | `202207L` | C++23, `>= 1951` |
   | `CPP23_NAMED_CHARACTER_ESCAPES` | `202207L` | C++23, `>= 1951` |
 
-  Microsoft’s conformance page (October 2026) still says “no” for P2448R2 and P2071R2, although CI’s MSVS passes both probes at C++23.
+  Microsoft’s conformance page (December 2026) lists P2448R2 and P2071R2 from Build Tools 14.51, which matches these gates, and CI’s MSVC passes both probes at C++23.
+- **MinGW GCC.** The `_WIN32` branch of the visibility macros in `lbalGCCInitialization.hpp` was checked by preprocessing with GCC, and by compiling with `clang++ --target=x86_64-w64-mingw32`, posing as GCC, and reading the object’s export directives. No MinGW GCC has built a DLL with it, and no CI job uses MinGW.
 - **MSVC’s true C++23 mode.** Since the probes stopped adding `/std:c++latest`, CI’s CMake tests MSVC’s `23` mode as `/std:c++23` rather than `latest`. It passed; if a later failure appears only there, suspect a fixup that was only ever checked under `/std:c++latest`.
 - **Apple OS mapping:** tvOS, watchOS and visionOS as `LBAL_TARGET_OS_IOS`, and simulator sysroots as `LBAL_TARGET_OS_IOS_SIM`, were checked with a CMake script and a stub `<Availability.h>` only; no CI job builds for those platforms.
