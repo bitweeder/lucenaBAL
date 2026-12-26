@@ -76,6 +76,8 @@ This will generate headers and test binaries in the build directory (docs too, i
 
 Note that if installing to `/usr/local`, you may need to replace the last line with `cd build && sudo make install`; tests and docs will always remain in the `build` directory, and nothing from the tests is installed.
 
+If you work in Xcode, there are also presets that generate a project, build it and run its tests; see [CMake presets](#cmake-presets) below.
+
 Alternatively, each [release](https://github.com/bitweeder/lucenaBAL/releases) from 3.0.0 on includes a prebuilt package, `lucenaBAL-<version>.tar.xz` (or `.zip`), with the same contents as an install. There is only one package for every platform and compiler, since the library is header-only. Unpack it anywhere and point CMake at it, e.g. with `-DCMAKE_PREFIX_PATH=/path/to/lucenaBAL-<version>`; then, in your project:
 
 ```cmake
@@ -92,12 +94,12 @@ If you link against the CMake target (`lucenaBAL::lucenaBAL`), the target platfo
 | macOS | `LBAL_TARGET_OS_MACOS` |
 | iOS, tvOS, watchOS, visionOS | `LBAL_TARGET_OS_IOS` (and also `LBAL_TARGET_OS_IOS_SIM` for a Simulator) |
 | Windows | `LBAL_TARGET_OS_WINAPI` |
-| Linux, FreeBSD, NetBSD, OpenBSD | `LBAL_TARGET_OS_X11`* |
-| None (a placeholder that builds on any host) | `LBAL_TARGET_OS_EMPTY`** |
+| Linux, FreeBSD, NetBSD, OpenBSD | `LBAL_TARGET_OS_X11`\* |
+| None (a placeholder that builds on any host) | `LBAL_TARGET_OS_EMPTY`\*\* |
 
-* Note that `LBAL_TARGET_OS_X11` doesn’t imply an X Windows requirement; it’s named that way for historical reasons.
+\* Note that `LBAL_TARGET_OS_X11` doesn’t imply an X Windows requirement; it’s named that way for historical reasons. On the BSDs, lucenaBAL also sets `LBAL_TARGET_OS_BSD`; it’s detected, so don’t define it yourself.
 
-** The CMake target sets this instead of the host’s platform if you configure with `-DLUCENA_TARGET_PLATFORM=EMPTY`.
+\*\* The CMake target sets this instead of the host’s platform if you configure with `-DLUCENA_TARGET_PLATFORM=EMPTY`.
 
 ## Prerequisites
 
@@ -144,7 +146,39 @@ Linting is possible by changing line 4 to `cmake --build build --target format` 
 
 To make the distributable package yourself, configure with `-DBUILD_TESTING=OFF` (tests aren’t needed for it) and run `cpack` in the build directory; it writes `lucenaBAL-<version>.tar.xz` and `.zip` there.
 
-Docs can also be generated, if desired, by adding `-DLBAL_BUILD_DOCS=ON` to line 2 and building normally. This requires [Doxygen](https://www.doxygen.nl/), and the docs are left in `build/docs/doxygen/html`.
+Docs can also be generated, if desired, by adding `-DLBAL_BUILD_DOCS=ON` to line 2 and building normally. This requires [Doxygen](https://www.doxygen.nl/), and the docs are left in `build/docs/html`.
+
+### Configure options
+
+These can be added to line 2 as `-D<option>=<value>`, along with CMake’s own:
+
+| Option | Default | Effect |
+| :- | :- | :- |
+| `BUILD_TESTING` | `ON` | Build the tests and examples |
+| `LBAL_BUILD_DOCS` | `OFF` | Add the documentation to the build |
+| `LBAL_BUILD_FALSE_POSITIVE_TESTS` | `OFF` | Build the [false-positive tests](#false-positives) |
+| `LBAL_FALSE_POSITIVE_TEST_STANDARDS` | `latest` | The C++ Standard modes to run them in |
+| `LBAL_BUILD_FALSE_NEGATIVE_TESTS` | `OFF` | Build the [false-negative tests](#false-negatives) |
+| `LBAL_FALSE_NEGATIVE_TEST_STANDARDS` | `latest` | The C++ Standard modes to run them in |
+| `LBAL_FALSE_NEGATIVE_BATCH` | `ON` | Run the false-negative tests’ configure-time compiles as one parallel build per mode (Makefile and Ninja generators only) |
+| `LBAL_BUILD_ALL_FEATURE_TESTS` | `OFF` | Build both of those suites |
+| `LBAL_CONFIG_DISABLE_PEDANTIC_WARNINGS` | `OFF` | Silence the library’s own warnings about unusual situations, in this project’s builds |
+| `LUCENA_TARGET_PLATFORM` | _(empty)_ | `EMPTY` selects the placeholder platform instead of the host’s |
+
+### CMake presets
+
+`CMakePresets.json` holds [presets](https://cmake.org/cmake/help/latest/manual/cmake-presets.7.html), which are named sets of configure, build and test settings, for working on lucenaBAL itself in Xcode. They save you from spelling out the generator, build directory, deployment target and configuration each time. They’re only available on macOS, and you don’t need them to use the library, or to build it any other way.
+
+| Command | Effect |
+| :- | :- |
+| `cmake --preset xcode` | Generate `build/xcode/lucenaBAL.xcodeproj`, to open in Xcode |
+| `cmake --build --preset xcode-debug` | Build the generated project |
+| `ctest --preset xcode-debug` | Run the tests; this builds nothing, so build first |
+| `cmake --workflow --preset xcode-debug` | Do all three in one step |
+
+For the other configurations, replace `xcode-debug` with `xcode-release`, `xcode-relwithdebinfo` or `xcode-minsizerel`. They all share the one generated project.
+
+The `xcode` preset targets macOS 27.2, so what it builds won’t run on anything older. To build for an older macOS, lower the target when you generate the project, e.g. `cmake --preset xcode -DCMAKE_OSX_DEPLOYMENT_TARGET=26.0`. The other options above can be added in the same way. To keep your own presets, put them in `CMakeUserPresets.json`, which Git ignores here.
 
 ### Feature-detection tests
 
@@ -158,7 +192,7 @@ The suite has two parts:
 - Tests of behavior and library interfaces, which run with the other tests under CTest and are named `cxx<NN>.lbalFalsePositive.<token>`. A token that is `0` is reported as skipped.
 - Compile-only probes, for syntax that can only fail to compile. These aren’t part of the default build, so a failure can’t stop the other tests from building. Build them with `cmake --build build --target lbalFalsePositiveProbes -- -k` (use `-k 0` with Ninja) to see every failure at once.
 
-CI always runs the suite on every platform, and a false positive fails the build. On `main` it runs at `latest`; to test older Standards there as well, set the GitHub repository variable `LBAL_FALSE_POSITIVE_TEST_STANDARDS`, e.g. to `17;20;23;latest`. Every other branch always runs every mode (`17;20;23;latest`), so a branch can be validated before it's merged; those runs publish only logs. Pushes that change only documentation skip the tests.
+CI always runs the suite on every platform, and a false positive fails the build. On `main` it runs at `latest`; to test older Standards there as well, set the GitHub repository variable `LBAL_FALSE_POSITIVE_TEST_STANDARDS`, e.g. to `17;20;23;latest`. Every other branch always runs every mode (`17;20;23;latest`), so a branch can be validated before it’s merged; those runs publish only logs. Pushes that change only documentation skip the tests.
 
 #### False negatives
 

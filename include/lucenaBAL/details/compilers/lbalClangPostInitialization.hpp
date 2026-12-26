@@ -237,14 +237,17 @@
         && !defined(LBAL_CPP26_FOLD_EXPRESSIONS_CONSTRAINTS)
       #define LBAL_CPP26_FOLD_EXPRESSIONS_CONSTRAINTS 202406L
     #endif
-    //	SEEME clang 22’s Microsoft name mangler crashes on any template with a
-    //	concept template parameter, so with the MSVC ABI (clang-cl, or a
+    //	SEEME (claude) clang’s Microsoft name mangler crashes on any template
+    //	with a concept template parameter, so with the MSVC ABI (clang-cl, or a
     //	`*-windows-msvc` target) the feature’s main use doesn’t compile; the
     //	Itanium ABI is unaffected. Found by CI’s clang-cl 22.1.3, and reproduced
     //	with `clang++-22 --target=x86_64-pc-windows-msvc -c`.
-    //	VERME clang 22 with the MSVC ABI; clang 23 is tested again.
+    //	The code is the same in clang 23 and in `main` as of December 2026, and
+    //	the open fix (llvm/llvm-project#192951) only replaces the crash with an
+    //	“unsupported” error.
+    //	VERME (claude) clang 24 with the MSVC ABI; clang 25 is tested again.
     #if (__clang_major__ >= 22)                                                \
-        && !(defined(_MSC_VER) && (__clang_major__ < 23))                      \
+        && !(defined(_MSC_VER) && (__clang_major__ < 25))                      \
         && !defined(LBAL_CPP26_TEMPLATE_PARAMETERS)
       #define LBAL_CPP26_TEMPLATE_PARAMETERS 202502L
     #endif
