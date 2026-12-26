@@ -6,8 +6,8 @@
 # `main` to it and commits; without one, releases the current
 # version. A new version’s commit is tagged `v<version>` by `main.yml`, once its
 # tests pass; the current version’s is tagged at once. The tag starts the run
-# that drafts the release. Merging a pull request with a version label does the
-# same without this (see `version.yml`). Try `dry_run` first. Cut releases one
+# that drafts the release. Merging a pull request that raises the version does
+# the same without this (see `version.yml`). Try `dry_run` first. Cut releases one
 # of these ways, not by tagging by hand: the tag ruleset lets only the release
 # App and admins create `v*` tags, and `main.yml` fails a tag that isn’t on
 # `main` or doesn’t match the source’s version.

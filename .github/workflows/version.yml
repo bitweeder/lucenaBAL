@@ -4,11 +4,13 @@
 #
 # Bumps the version in `cmake/Version.cmake` when a pull request is merged into
 # `main`, with lucenaWorkflows’ `bump-version.yml`. A label chooses
-# the part and asks for a release: `version:major`, `version:minor` or
-# `version:patch`. `main.yml` then tags the bump commit once its tests pass,
-# and drafts the release. `version:none` leaves the version alone.
-# Without a label, the patch number goes up and nothing is released,
-# unless the pull request changes only documentation.
+# the part: `version:major`, `version:minor` or `version:patch`.
+# Without a label, the patch number goes up, unless the pull request changes
+# only documentation. `version:none` leaves the version alone.
+#
+# Every new version is released: `main.yml` tags the bump commit once its tests
+# pass, and drafts the release. A merge that leaves the version alone releases
+# nothing.
 #
 # It runs on pushes to `main` and bumps only a push that merged a pull request:
 # direct pushes, and its own bump and release commits, are left alone. (It
@@ -55,6 +57,7 @@ jobs:
       bump: ${{ inputs.bump }}
       default-bump: patch
       tag-labeled: true
+      tag-bumps: true
     secrets:
       app-client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
