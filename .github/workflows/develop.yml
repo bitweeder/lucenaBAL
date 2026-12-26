@@ -12,6 +12,9 @@
 # A branch that differs from `main` only in documentation skips
 # lint and the matrix. `CI Result` is the one check to require. Run the
 # workflow by hand (`workflow_dispatch`) to force everything.
+#
+# While the repository is private, the matrix runs only by hand, to save
+# billed minutes, so test locally before merging. Lint still runs.
 
 name: Develop
 
@@ -40,6 +43,7 @@ jobs:
       pull-requests: read
     with:
       main-branch: main
+      skip-private-tests: true
 
   lint:
     needs: changes
@@ -48,7 +52,7 @@ jobs:
 
   build:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.tests == 'true'
     uses: bitweeder/lucenaWorkflows/.github/workflows/cmake-matrix.yml@v2
     with:
       entries: "macos,linux,msvc,clang-cl"
