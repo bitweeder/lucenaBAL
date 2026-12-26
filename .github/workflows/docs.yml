@@ -8,6 +8,10 @@
 # A merge that `version.yml` will bump is left to the bump commit a minute
 # later, so the docs are published once, with the new version. Run it by hand
 # to rebuild anyway, e.g. if the bump failed.
+#
+# A Pages site is public even when its repository isn’t, so while the
+# repository is private, nothing is published and this doesn’t run on a push.
+# Run by hand, it only uploads the docs as an artifact.
 
 name: Docs
 
@@ -34,6 +38,7 @@ concurrency:
 
 jobs:
   changes:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
     uses: bitweeder/lucenaWorkflows/.github/workflows/changes.yml@v2
     permissions:
       contents: read

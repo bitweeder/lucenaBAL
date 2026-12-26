@@ -12,8 +12,8 @@
 #
 # What applies depends on the visibility and the owner’s plan, which the
 # script reads each time: a private repository gets no Pages site (it would
-# be public; `--private-pages` publishes it anyway), and on the Free plan no
-# rulesets, and never secret scanning in a personal account. To make the
+# be public, and `docs.yml` never deploys a private repository’s docs), and on
+# the Free plan no rulesets, and never secret scanning in a personal account. To make the
 # repository public or private, run this with `--visibility public` or
 # `--visibility private`, which changes it and then applies what fits.
 # Extra arguments are passed on. Run it by hand

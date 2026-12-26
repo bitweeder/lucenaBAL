@@ -25,6 +25,11 @@
 # commit’s run tests the same tree a minute later. `CI Result` is the one
 # check to require. Run the workflow by hand (`workflow_dispatch`) to force
 # everything.
+#
+# While the repository is private, the matrix runs only by hand, to save
+# billed minutes, so test locally before merging. Lint still runs. Releases are
+# tagged and drafted untested and without packages; running this by hand on
+# the tag tests it and adds them to the draft.
 
 name: Build Matrix
 
@@ -62,6 +67,7 @@ jobs:
       reuse-main-run: true
       version-file: cmake/Version.cmake
       branch-workflow: .github/workflows/develop.yml
+      skip-private-tests: true
 
   lint:
     needs: changes
@@ -70,7 +76,7 @@ jobs:
 
   build:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.tests == 'true'
     uses: bitweeder/lucenaWorkflows/.github/workflows/cmake-matrix.yml@v2
     with:
       entries: "macos,linux,msvc,clang-cl"
@@ -129,5 +135,7 @@ jobs:
       actions: read
     with:
       run-id: ${{ needs.changes.outputs.tested-run }}
+      # None when a private repository skipped the matrix.
+      require-packages: ${{ needs.changes.outputs.tests == 'true' || needs.changes.outputs.tested-run != '' }}
 
 ...
