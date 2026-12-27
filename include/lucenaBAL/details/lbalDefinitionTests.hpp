@@ -167,7 +167,8 @@
 
   #if defined(LBAL_DIAGNOSTIC_PUSH)                                            \
       || defined(LBAL_DIAGNOSTIC_POP)                                          \
-      || defined(LBAL_DIAGNOSTIC_DISABLE_UNKNOWN_PRAGMAS)
+      || defined(LBAL_DIAGNOSTIC_DISABLE_UNKNOWN_PRAGMAS)                      \
+      || defined(LBAL_DIAGNOSTIC_DISABLE_DEPRECATION)
 
     #error "Don’t define LBAL_DIAGNOSTIC_xxx externally."
   #endif  //	LBAL_DIAGNOSTIC_xxx checks

@@ -26,8 +26,12 @@
 
 #if LBAL_TARGET_COMPILER_VANILLA_MSVC
   //	Implement some cross-platform `#pragma` handling
+
   #define LBAL_DIAGNOSTIC_DISABLE_UNKNOWN_PRAGMAS                              \
     __pragma(warning(disable : 4068))
+
+  #define LBAL_DIAGNOSTIC_DISABLE_DEPRECATION                                  \
+    __pragma(warning(disable : 4996))
 
   #define LBAL_DIAGNOSTIC_PUSH __pragma(warning(push))
   #define LBAL_DIAGNOSTIC_POP __pragma(warning(pop))

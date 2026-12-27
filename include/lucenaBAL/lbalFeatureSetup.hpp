@@ -1317,6 +1317,16 @@
 #endif
 
 /**
+  @def LBAL_DIAGNOSTIC_DISABLE_DEPRECATION
+
+  @brief Disable warning generation if the compiler encounters a deprecated
+  feature
+*/
+#ifndef LBAL_DIAGNOSTIC_DISABLE_DEPRECATION
+  #define LBAL_DIAGNOSTIC_DISABLE_DEPRECATION
+#endif
+
+/**
   @def LBAL_PRAGMA(LBAL_PRAGMA_pragma)
 
   @brief Invoke the specified pragma.
