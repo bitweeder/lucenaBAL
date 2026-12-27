@@ -25,7 +25,7 @@
 */
 
 #if LBAL_TARGET_COMPILER_VANILLA_CLANG
-  //	Implement some cross-platform `#pragma` handling
+//	Implement some cross-platform `#pragma` handling
 
   #define LBAL_DIAGNOSTIC_DISABLE_UNKNOWN_PRAGMAS                              \
     _Pragma("clang diagnostic ignored \"-Wunknown-pragmas\"")

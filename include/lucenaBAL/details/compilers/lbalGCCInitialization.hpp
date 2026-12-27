@@ -33,7 +33,7 @@
   #define LBAL_GCC_VERSION                                                     \
     (__GNUC__ * 10000 + __GNUC_MINOR__ * 100 + __GNUC_PATCHLEVEL__)
 
-  //	Implement some cross-platform `#pragma` handling
+//	Implement some cross-platform `#pragma` handling
 
   #define LBAL_DIAGNOSTIC_DISABLE_UNKNOWN_PRAGMAS                              \
     _Pragma("GCC diagnostic ignored \"-Wunknown-pragmas\"")
