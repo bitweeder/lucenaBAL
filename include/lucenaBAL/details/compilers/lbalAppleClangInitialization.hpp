@@ -25,9 +25,13 @@
 */
 
 #if LBAL_TARGET_COMPILER_APPLE_CLANG
-  //	Implement some cross-platform `#pragma` handling
+//	Implement some cross-platform `#pragma` handling
+
   #define LBAL_DIAGNOSTIC_DISABLE_UNKNOWN_PRAGMAS                              \
     _Pragma("clang diagnostic ignored \"-Wunknown-pragmas\"")
+
+  #define LBAL_DIAGNOSTIC_DISABLE_DEPRECATION                                  \
+    _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"")
 
   #define LBAL_DIAGNOSTIC_PUSH _Pragma("clang diagnostic push")
   #define LBAL_DIAGNOSTIC_POP _Pragma("clang diagnostic pop")

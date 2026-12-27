@@ -25,21 +25,24 @@
 */
 
 #if LBAL_TARGET_COMPILER_VANILLA_MSVC
-  //	Implement some cross-platform `#pragma` handling
+//  Implement some cross-platform `#pragma` handling
+
   #define LBAL_DIAGNOSTIC_DISABLE_UNKNOWN_PRAGMAS                              \
     __pragma(warning(disable : 4068))
+
+  #define LBAL_DIAGNOSTIC_DISABLE_DEPRECATION __pragma(warning(disable : 4996))
 
   #define LBAL_DIAGNOSTIC_PUSH __pragma(warning(push))
   #define LBAL_DIAGNOSTIC_POP __pragma(warning(pop))
 
   #define LBAL_PRAGMA(LBAL_PRAGMA_pragma) __pragma(LBAL_PRAGMA_pragma)
 
-  //	Implement a cross-platform `#warning` substitute
+  //  Implement a cross-platform `#warning` substitute
   #define LBAL_CPP_WARNING(LBAL_CPP_WARNING_message)                           \
     LBAL_PRAGMA(message("warning: " LBAL_CPP_WARNING_message))
 
-  //	Identify processor.
-  //	Note that AMD64 and x86_64 have the same identifier.
+  //  Identify processor.
+  //  Note that AMD64 and x86_64 have the same identifier.
   #if defined(_M_IX86)
     #define LBAL_TARGET_CPU_X86 1
     #define LBAL_TARGET_CPU_FAMILY_X86 1
