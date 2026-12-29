@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
-_commit: v1.9.0
+_commit: v1.10.0
 _src_path: gh:bitweeder/lucenaRepoT
 check_pins: false
 ci_check_format: true
@@ -52,4 +52,4 @@ prefix: lbal
 project_long_name: Lucena Build Abstraction Library
 project_name: lucenaBAL
 release_app_id: '6029695'
-workflows_ref: v2
+workflows_ref: v3

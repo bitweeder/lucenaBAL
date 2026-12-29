@@ -20,7 +20,7 @@ include_guard (GLOBAL)
 include (FetchContent)
 
 set (
-	LUCENA_WORKFLOWS_REF "v2"
+	LUCENA_WORKFLOWS_REF "v3"
 	CACHE STRING "The lucenaWorkflows version whose CMake modules to use"
 )
 
@@ -29,7 +29,7 @@ set (
 	CACHE STRING "The Git repository to fetch lucenaWorkflows from"
 )
 
-#	A tag such as `v2` moves to each new release, but CMake never looks at a tag
+#	A tag such as `v3` moves to each new release, but CMake never looks at a tag
 #	again once it has fetched it, so an existing build directory would keep its
 #	old modules. Fetch the tag here, and check it out in case it moved. If that
 #	fails (e.g. offline), the modules already there are used.
