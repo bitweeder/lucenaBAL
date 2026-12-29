@@ -11,7 +11,7 @@
 # project set up before the move keeps its answers at the root. Every
 # argument is passed on, e.g.:
 #
-#   tools/copier-update.sh --data workflows_ref=v2
+#   tools/copier-update.sh --data workflows_ref=v3
 #
 # Set COPIER to run Copier some other way, e.g. COPIER='pipx run copier'.
 

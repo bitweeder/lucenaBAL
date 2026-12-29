@@ -13,24 +13,28 @@
 # What applies depends on the visibility and the owner’s plan, which the
 # script reads each time: a private repository gets no Pages site (it would
 # be public, and `docs.yml` never deploys a private repository’s docs), and on
-# the Free plan no rulesets, and never secret scanning in a personal account. To make the
-# repository public or private, run this with `--visibility public` or
-# `--visibility private`, which changes it and then applies what fits.
-# Extra arguments are passed on. Run it by hand
+# the Free plan no rulesets or `release` environment, and never secret
+# scanning in a personal account. To make the repository public or private, run
+# this with `--visibility public` or `--visibility private`, which changes it
+# and then applies what fits. Extra arguments are passed on. Run it by hand
 # from this repository once it’s on GitHub, as an administrator, with
 # `--dry-run` first. It’s idempotent.
 #
-# The release workflows need the App’s credentials as secrets, e.g.:
+# The release workflows need the App’s credentials, which go in the `release`
+# environment, where only the default branch’s runs can read them, e.g.:
 #
-#   tools/settings/apply.sh --secret RELEASE_APP_CLIENT_ID=<client-id> \
-#     --secret RELEASE_APP_PRIVATE_KEY=@<app>.private-key.pem
+#   tools/settings/apply.sh --env-secret RELEASE_APP_CLIENT_ID=<client-id> \
+#     --env-secret RELEASE_APP_PRIVATE_KEY=@<app>.private-key.pem
 #
-# The rulesets let the release App bypass them; it’s named below by its
-# numeric App ID (on its settings page), which never changes. A private App
+# Keep `--secret`, which makes a repository secret, for low-privilege tokens
+# that CI needs on every branch: a workflow on any branch can read those.
+#
+# The rulesets let only the release App push to the main branch; it’s named
+# below by its numeric App ID (on its settings page), which never changes. A private App
 # usually can’t be looked up by slug with `gh`’s own login. An `--app-id` or
 # `--app-slug` argument overrides it.
 #
-# The script is downloaded at lucenaWorkflows v2 (override with
+# The script is downloaded at lucenaWorkflows v3 (override with
 # LUCENA_WORKFLOWS_REF), or taken from a local checkout in
 # LUCENA_WORKFLOWS_DIR.
 
@@ -42,7 +46,7 @@ else
 	script="$(mktemp)"
 	trap 'rm -f "${script}"' EXIT
 	gh api -H "Accept: application/vnd.github.raw+json" \
-		"repos/bitweeder/lucenaWorkflows/contents/tools/settings/apply-settings.sh?ref=${LUCENA_WORKFLOWS_REF:-v2}" \
+		"repos/bitweeder/lucenaWorkflows/contents/tools/settings/apply-settings.sh?ref=${LUCENA_WORKFLOWS_REF:-v3}" \
 		> "${script}"
 fi
 

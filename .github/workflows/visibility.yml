@@ -19,6 +19,6 @@ permissions: {}
 
 jobs:
   notice:
-    uses: bitweeder/lucenaWorkflows/.github/workflows/visibility-changed.yml@v2
+    uses: bitweeder/lucenaWorkflows/.github/workflows/visibility-changed.yml@v3
     permissions:
       issues: write

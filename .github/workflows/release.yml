@@ -36,7 +36,7 @@ concurrency:
 
 jobs:
   release:
-    uses: bitweeder/lucenaWorkflows/.github/workflows/tag-release.yml@v2
+    uses: bitweeder/lucenaWorkflows/.github/workflows/tag-release.yml@v3
     with:
       version-file: cmake/Version.cmake
       version: ${{ inputs.version }}

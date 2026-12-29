@@ -37,7 +37,7 @@ concurrency:
 
 jobs:
   changes:
-    uses: bitweeder/lucenaWorkflows/.github/workflows/changes.yml@v2
+    uses: bitweeder/lucenaWorkflows/.github/workflows/changes.yml@v3
     permissions:
       contents: read
       pull-requests: read
@@ -48,12 +48,12 @@ jobs:
   lint:
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    uses: bitweeder/lucenaWorkflows/.github/workflows/lint.yml@v2
+    uses: bitweeder/lucenaWorkflows/.github/workflows/lint.yml@v3
 
   build:
     needs: changes
     if: needs.changes.outputs.tests == 'true'
-    uses: bitweeder/lucenaWorkflows/.github/workflows/cmake-matrix.yml@v2
+    uses: bitweeder/lucenaWorkflows/.github/workflows/cmake-matrix.yml@v3
     with:
       entries: "macos,linux,msvc,clang-cl"
       configure-args: |
@@ -77,7 +77,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: bitweeder/lucenaWorkflows/actions/ci-result@v2
+    - uses: bitweeder/lucenaWorkflows/actions/ci-result@v3
       with:
         needs: ${{ toJSON(needs) }}
 
