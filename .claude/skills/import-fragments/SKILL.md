@@ -19,4 +19,4 @@ The argument is the directory that holds the generated `lbal*.inc` files, e.g. `
 5. For each one reported as `missing`, tell the maintainer. The script never deletes a fragment, because the source may be incomplete. If the generator really dropped it, delete it together with its `#include`.
 6. If anything changed, continue with `.claude/skills/import-generated/SKILL.md`, which brings the handwritten side up to date. Then run the tests and `format-dry` (“Commands” in `AGENTS.md`).
 
-Leave everything uncommitted for the maintainer to review.
+Then commit to a branch of your own and open a pull request for the maintainer to review, as “Conventions” in `AGENTS.md` says.

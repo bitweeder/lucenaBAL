@@ -8,7 +8,7 @@ lucenaBAL is a **header-only, preprocessor-only** C++ library (C++11+) that norm
 
 C++26 and C++2d tokens rely mostly on self-reporting via `<version>` and predefined macros, with fixups added as implementations are tested, so false positives and negatives are expected there. The optional false-positive and false-negative tests exist to find them.
 
-The repository follows the [lucenaRepoT](https://github.com/bitweeder/lucenaRepoT) Copier template (answers in `tools/.copier-answers.yml`), and is meant to be its reference example. Its CI and CMake modules come from [lucenaWorkflows](https://github.com/bitweeder/lucenaWorkflows) at `v2`. The files in `.github/workflows/`, `.github/dependabot.yml`, `cmake/LucenaBootstrap.cmake`, `tools/settings/apply.sh`, `tools/copier-update.sh`, `.gitattributes`, `.shellcheckrc` and `.clang-format` are exactly what the template renders, so never edit them here: change the template, or the answers, and run `tools/copier-update.sh` (`--data <question>=<answer>` changes an answer). A change to how lucenaBAL builds, tests, packs or runs CI usually belongs in lucenaWorkflows, where every project gets it; keep only what’s specific to lucenaBAL here.
+The repository follows the [lucenaRepoT](https://github.com/bitweeder/lucenaRepoT) Copier template (answers in `tools/.copier-answers.yml`), and is meant to be its reference example. Its CI and CMake modules come from [lucenaWorkflows](https://github.com/bitweeder/lucenaWorkflows) at `v3`. The files in `.github/workflows/`, `.github/dependabot.yml`, `cmake/LucenaBootstrap.cmake`, `tools/settings/apply.sh`, `tools/copier-update.sh`, `.gitattributes`, `.shellcheckrc` and `.clang-format` are exactly what the template renders, so never edit them here: change the template, or the answers, and run `tools/copier-update.sh` (`--data <question>=<answer>` changes an answer). A change to how lucenaBAL builds, tests, packs or runs CI usually belongs in lucenaWorkflows, where every project gets it; keep only what’s specific to lucenaBAL here.
 
 ## Where the details are
 
@@ -68,7 +68,7 @@ Token values are the SD-6 date value (e.g. `201707L`) when the feature is availa
 
 ## Conventions
 
-- Never make a git commit on your own, even when a task seems finished: leave every change uncommitted in the working tree for the maintainer to review.
+- Commit only to branches you created (`lucena-bot/<topic>`), and open a pull request when the work is ready. Never commit to `main`, merge a pull request, push a tag, or add a `version:*` label: those are the maintainer’s.
 - Source comment tags: `FIXME`, `APIME`, `OPTME`, `VERME`, `SEEME` (defined in `lucenaBAL.hpp`).
 - A tagged comment an agent writes, or whose meaning it substantially changes, is attributed to `(claude)` (e.g. `FIXME (claude)`), never to a person such as `(bitweeder)`. Small edits (typos, quotes, wrapping) keep the existing attribution.
 - Sources are UTF-8, and the license headers and comments use non-ASCII punctuation. MSVC reads files without a BOM in the system code page unless it’s given `/utf-8`, so every MSVC test target passes `/utf-8` (see `tests/CMakeLists.txt`). Put non-ASCII characters in string or character literals only where the encoding itself is under test; elsewhere use `\u` escapes.
