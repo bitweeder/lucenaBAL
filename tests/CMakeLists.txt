@@ -65,10 +65,11 @@ target_include_directories (
 		$<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}>
 )
 
-# The language mode comes from the `lucenaBAL` interface (`cxx_std_26`, or
-# `/std:c++latest` on MSVC); only the warning and conformance options are
-# added here, from lucenaWorkflows’ `LucenaTargetDefaults`.
+# The language mode is the `lucenaBAL` interface’s (`cxx_std_26`, or
+# `/std:c++latest` on MSVC, unless the build chose another). The warning and
+# conformance options come from lucenaWorkflows’ `LucenaTargetDefaults`.
 target_compile_options (lbalTest PRIVATE ${LUCENA_BASE_OPTIONS})
+lucena_target_cxx_standard (lbalTest PRIVATE)
 
 target_compile_definitions (
 	lbalTest
@@ -124,6 +125,7 @@ endforeach()
 
 foreach (LBALVIS_TARGET IN ITEMS lbalVisibilityLib lbalVisibilityReplace lbalVisibilityNoReplace)
 	lucena_target_defaults (${LBALVIS_TARGET})
+	lucena_target_cxx_standard (${LBALVIS_TARGET} PRIVATE)
 endforeach()
 
 set_target_properties (
