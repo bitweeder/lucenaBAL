@@ -29,6 +29,7 @@ function (lbal_configure_example LBAL_target)
 	# See lucenaWorkflows’ `LucenaTargetDefaults`.
 	target_compile_options (${LBAL_target} PRIVATE ${LUCENA_BASE_OPTIONS})
 	lucena_target_defaults (${LBAL_target})
+	lucena_target_cxx_standard (${LBAL_target} PRIVATE)
 
 	set_target_properties (
 		${LBAL_target}

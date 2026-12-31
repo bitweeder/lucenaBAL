@@ -65,7 +65,8 @@ project ("lucenaBAL"
 include (LucenaTargetDefaults)
 include ("${CMAKE_CURRENT_SOURCE_DIR}/cmake/lbalTargets.cmake")
 
-# Rejects in-source builds, and sets the project-wide defaults: C++26 (left
+# Rejects in-source builds, and sets the project-wide defaults: C++26, unless
+# the build chose another version (left
 # unset for MSVC-style front ends, MSVC and clang-cl, since the `lucenaBAL`
 # interface gives them `/std:c++latest`, and a CMake with no C++26 mode for
 # MSVC would turn the default into `/std:c++23`, which `/std:c++latest` then
@@ -173,17 +174,12 @@ target_include_directories(
 # consuming project, or is set by `lucenaBALConfig.cmake` there (the platform
 # definitions; see `lucena_install_package` below).
 #
+# The C++ version is C++26, or the one the build chose with
+# `CMAKE_CXX_STANDARD`; the headers support C++11, so there’s no minimum.
+#
 # SEEME (bitweeder) MSVC does not yet support `cxx_std_26`, so MSVC-style
 # front ends (MSVC and clang-cl) get `/std:c++latest` instead.
-target_compile_options(
-  ${PROJECT_NAME}
-  INTERFACE
-    $<${LUCENA_MSVC_FRONTEND}:/std:c++latest>)
-
-target_compile_features(
-  ${PROJECT_NAME}
-  INTERFACE
-    $<$<NOT:${LUCENA_MSVC_FRONTEND}>:cxx_std_26>)
+lucena_target_cxx_standard (${PROJECT_NAME} INTERFACE)
 
 # Customized packaging boilerplate. A consumer that sets the target property
 # `LBAL_PACKAGING_OVERRIDE` supplies its own identity (product, signature,
