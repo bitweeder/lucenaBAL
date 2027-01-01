@@ -100,6 +100,15 @@ GTEST_TEST(lbalTest, ByteOrder) {
 }
 
 /*------------------------------------------------------------------------------
+  `wchar_t` is reported as the size it really is.
+*/
+
+static_assert(
+    sizeof(wchar_t) == (LBAL_TYPE_WCHAR_T_IS_16_BITS ? 2 : 4),
+    "LBAL_TYPE_WCHAR_T_IS_16_BITS must match the size of wchar_t"
+);
+
+/*------------------------------------------------------------------------------
  */
 
 GTEST_TEST(lbalTest, Validation) {

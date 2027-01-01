@@ -142,6 +142,11 @@
 
   #define LBAL_TYPE_EXACT_WIDTH_INTEGERS 1
 
+  //	This depends on the target and on `-fshort-wchar`, not on the compiler.
+  #if __SIZEOF_WCHAR_T__ == 2
+    #define LBAL_TYPE_WCHAR_T_IS_16_BITS 1
+  #endif
+
   #define LBAL_C99_PREPROCESSOR 1
 
   //	C++98 features
