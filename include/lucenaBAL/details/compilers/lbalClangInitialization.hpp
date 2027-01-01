@@ -70,7 +70,8 @@
     #define LBAL_TARGET_RT_BIG_ENDIAN 1
   #endif
 
-  #if __LP64__
+  //	64-bit Windows doesn’t define `__LP64__`, because its `long` has 32 bits.
+  #if __SIZEOF_POINTER__ == 8
     #define LBAL_TARGET_RT_64_BIT 1
   #else
     #define LBAL_TARGET_RT_32_BIT 1

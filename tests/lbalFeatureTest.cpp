@@ -80,6 +80,20 @@ static_assert(sizeof(Packed) == sizeof(int));
 }  // namespace lbal_test
 
 /*------------------------------------------------------------------------------
+  Exactly one address size is reported, and it’s the size of a pointer.
+*/
+
+static_assert(
+    (LBAL_TARGET_RT_32_BIT ? 1 : 0) + (LBAL_TARGET_RT_64_BIT ? 1 : 0) == 1,
+    "exactly one of LBAL_TARGET_RT_32_BIT and _64_BIT must be set"
+);
+
+static_assert(
+    sizeof(void*) == (LBAL_TARGET_RT_64_BIT ? 8 : 4),
+    "LBAL_TARGET_RT_64_BIT must match the size of a pointer"
+);
+
+/*------------------------------------------------------------------------------
   Exactly one byte order is reported, and it’s the one the target uses.
 */
 
