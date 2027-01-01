@@ -79,6 +79,12 @@
     #define LBAL_TARGET_RT_BIG_ENDIAN 1
   #endif
 
+  #if __SIZEOF_POINTER__ == 8
+    #define LBAL_TARGET_RT_64_BIT 1
+  #else
+    #define LBAL_TARGET_RT_32_BIT 1
+  #endif
+
   #if __SIZEOF_DOUBLE__ > __SIZEOF_FLOAT__
     #define LBAL_TYPE_DOUBLE_GT_FLOAT 1
   #endif
